@@ -1,9 +1,10 @@
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState } from 'react';
+import type { WheelItem } from '@/types/wheel';
 
 interface SpinWheelProps {
-  items: string[];
+  items: WheelItem[];
   spinDuration: number;
-  onSpinEnd: (winner: string) => void;
+  onSpinEnd: (winner: WheelItem) => void;
 }
 
 const SEGMENT_COLORS = [
@@ -97,6 +98,9 @@ export const SpinWheel = ({ items, spinDuration, onSpinEnd }: SpinWheelProps) =>
                 ? `M 50 50 m -50 0 a 50 50 0 1 0 100 0 a 50 50 0 1 0 -100 0`
                 : `M 50 50 L ${x1} ${y1} A 50 50 0 ${largeArc} 1 ${x2} ${y2} Z`;
 
+              // Only show text if segments are large enough
+              const showText = segmentAngle >= 10;
+
               return (
                 <g key={index}>
                   <path
@@ -105,22 +109,24 @@ export const SpinWheel = ({ items, spinDuration, onSpinEnd }: SpinWheelProps) =>
                     stroke="hsl(230, 25%, 10%)"
                     strokeWidth="0.5"
                   />
-                  <text
-                    x={textX}
-                    y={textY}
-                    fill="white"
-                    fontSize={items.length > 8 ? "3" : "4"}
-                    fontWeight="bold"
-                    textAnchor="middle"
-                    dominantBaseline="middle"
-                    transform={`rotate(${midAngle + 90}, ${textX}, ${textY})`}
-                    style={{ 
-                      textShadow: '1px 1px 2px rgba(0,0,0,0.5)',
-                      fontFamily: 'Poppins, sans-serif'
-                    }}
-                  >
-                    {item.length > 10 ? item.substring(0, 10) + '...' : item}
-                  </text>
+                  {showText && (
+                    <text
+                      x={textX}
+                      y={textY}
+                      fill="white"
+                      fontSize={items.length > 20 ? "2" : items.length > 8 ? "3" : "4"}
+                      fontWeight="bold"
+                      textAnchor="middle"
+                      dominantBaseline="middle"
+                      transform={`rotate(${midAngle + 90}, ${textX}, ${textY})`}
+                      style={{ 
+                        textShadow: '1px 1px 2px rgba(0,0,0,0.5)',
+                        fontFamily: 'Poppins, sans-serif'
+                      }}
+                    >
+                      {item.name.length > 8 ? item.name.substring(0, 8) + '...' : item.name}
+                    </text>
+                  )}
                 </g>
               );
             })}

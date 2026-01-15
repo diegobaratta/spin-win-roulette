@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Plus, Trash2, Shuffle } from 'lucide-react';
 
 interface WheelControlsProps {
-  onAddItem: (item: string, count: number) => void;
+  onAddItem: (item: string, count: number, proposedBy: string) => void;
   onClearItems: () => void;
   onShuffleItems: () => void;
   spinDuration: number;
@@ -20,13 +20,15 @@ export const WheelControls = ({
 }: WheelControlsProps) => {
   const [itemName, setItemName] = useState('');
   const [itemQuantity, setItemQuantity] = useState(1);
+  const [proposedBy, setProposedBy] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (itemName.trim()) {
-      onAddItem(itemName.trim(), Math.max(1, Math.min(20, itemQuantity)));
+      onAddItem(itemName.trim(), Math.max(1, itemQuantity), proposedBy.trim() || 'Anónimo');
       setItemName('');
       setItemQuantity(1);
+      setProposedBy('');
     }
   };
 
@@ -58,8 +60,7 @@ export const WheelControls = ({
                 value={itemQuantity}
                 onChange={(e) => setItemQuantity(parseInt(e.target.value) || 1)}
                 min={1}
-                max={20}
-                className="input-field w-16 text-center"
+                className="input-field w-20 text-center"
               />
               <span className="text-muted-foreground text-sm">×</span>
             </div>
@@ -71,6 +72,18 @@ export const WheelControls = ({
               <Plus size={20} />
             </button>
           </div>
+        </div>
+
+        <div className="space-y-2">
+          <label className="control-label">Propuesto por</label>
+          <input
+            type="text"
+            value={proposedBy}
+            onChange={(e) => setProposedBy(e.target.value)}
+            placeholder="Nombre del usuario..."
+            className="input-field w-full"
+            maxLength={50}
+          />
         </div>
       </form>
 
