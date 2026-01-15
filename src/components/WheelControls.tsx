@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2, Shuffle } from 'lucide-react';
 
 interface WheelControlsProps {
   onAddItem: (item: string, count: number) => void;
   onClearItems: () => void;
+  onShuffleItems: () => void;
   spinDuration: number;
   onSpinDurationChange: (duration: number) => void;
   itemCount: number;
@@ -12,6 +13,7 @@ interface WheelControlsProps {
 export const WheelControls = ({
   onAddItem,
   onClearItems,
+  onShuffleItems,
   spinDuration,
   onSpinDurationChange,
   itemCount,
@@ -25,6 +27,13 @@ export const WheelControls = ({
       onAddItem(itemName.trim(), Math.max(1, Math.min(20, itemQuantity)));
       setItemName('');
       setItemQuantity(1);
+    }
+  };
+
+  const handleDurationChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = parseFloat(e.target.value);
+    if (!isNaN(value) && value > 0) {
+      onSpinDurationChange(value);
     }
   };
 
@@ -68,34 +77,39 @@ export const WheelControls = ({
       {/* Spin duration control */}
       <div className="space-y-2">
         <label className="control-label">Duración del giro (segundos)</label>
-        <div className="flex items-center gap-4">
-          <input
-            type="range"
-            min={2}
-            max={15}
-            value={spinDuration}
-            onChange={(e) => onSpinDurationChange(parseInt(e.target.value))}
-            className="flex-1 h-2 bg-secondary rounded-lg appearance-none cursor-pointer accent-primary"
-          />
-          <span className="text-2xl font-bold text-primary w-12 text-center">
-            {spinDuration}s
-          </span>
-        </div>
+        <input
+          type="number"
+          value={spinDuration}
+          onChange={handleDurationChange}
+          min={1}
+          step={0.5}
+          className="input-field w-full"
+          placeholder="Ej: 5, 10, 30..."
+        />
       </div>
 
-      {/* Item count and clear */}
+      {/* Item count and actions */}
       <div className="flex items-center justify-between pt-4 border-t border-border">
         <p className="text-muted-foreground">
           <span className="text-foreground font-semibold">{itemCount}</span> items en la ruleta
         </p>
         {itemCount > 0 && (
-          <button
-            onClick={onClearItems}
-            className="flex items-center gap-2 text-destructive hover:text-destructive/80 transition-colors duration-200 font-medium"
-          >
-            <Trash2 size={18} />
-            Limpiar todo
-          </button>
+          <div className="flex items-center gap-4">
+            <button
+              onClick={onShuffleItems}
+              className="flex items-center gap-2 text-primary hover:text-primary/80 transition-colors duration-200 font-medium"
+            >
+              <Shuffle size={18} />
+              Aleatorizar
+            </button>
+            <button
+              onClick={onClearItems}
+              className="flex items-center gap-2 text-destructive hover:text-destructive/80 transition-colors duration-200 font-medium"
+            >
+              <Trash2 size={18} />
+              Limpiar
+            </button>
+          </div>
         )}
       </div>
     </div>
