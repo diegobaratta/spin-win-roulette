@@ -102,12 +102,12 @@ export const WheelControls = ({
       </div>
 
       {/* Item count and actions */}
-      <div className="flex items-center justify-between pt-4 border-t border-border">
-        <p className="text-muted-foreground">
-          <span className="text-foreground font-semibold">{itemCount}</span> items en la ruleta
-        </p>
-        {itemCount > 0 && (
-          <div className="flex items-center gap-4">
+      <div className="flex flex-col gap-4 pt-4 border-t border-border">
+        <div className="flex items-center justify-between">
+          <p className="text-muted-foreground">
+            <span className="text-foreground font-semibold">{itemCount}</span> items en la ruleta
+          </p>
+          {itemCount > 0 && (
             <button
               onClick={onShuffleItems}
               className="flex items-center gap-2 text-primary hover:text-primary/80 transition-colors duration-200 font-medium"
@@ -115,15 +115,18 @@ export const WheelControls = ({
               <Shuffle size={18} />
               Aleatorizar
             </button>
-            <button
-              onClick={onClearItems}
-              className="flex items-center gap-2 text-destructive hover:text-destructive/80 transition-colors duration-200 font-medium"
-            >
-              <Trash2 size={18} />
-              Limpiar
-            </button>
-          </div>
-        )}
+          )}
+        </div>
+        
+        {/* Reset button - always visible */}
+        <button
+          onClick={onClearItems}
+          disabled={itemCount === 0}
+          className="w-full flex items-center justify-center gap-2 bg-destructive/10 text-destructive border border-destructive/30 hover:bg-destructive/20 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 font-semibold py-3 rounded-lg"
+        >
+          <Trash2 size={18} />
+          Resetear Ruleta
+        </button>
       </div>
     </div>
   );
