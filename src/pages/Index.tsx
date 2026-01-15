@@ -1,12 +1,64 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { useState, useCallback } from 'react';
+import { SpinWheel } from '@/components/SpinWheel';
+import { WheelControls } from '@/components/WheelControls';
+import { WinnerModal } from '@/components/WinnerModal';
 
 const Index = () => {
+  const [items, setItems] = useState<string[]>([]);
+  const [spinDuration, setSpinDuration] = useState(5);
+  const [winner, setWinner] = useState<string | null>(null);
+
+  const handleAddItem = useCallback((item: string, count: number) => {
+    setItems((prev) => [...prev, ...Array(count).fill(item)]);
+  }, []);
+
+  const handleClearItems = useCallback(() => {
+    setItems([]);
+  }, []);
+
+  const handleSpinEnd = useCallback((selectedItem: string) => {
+    setWinner(selectedItem);
+  }, []);
+
+  const handleCloseModal = useCallback(() => {
+    setWinner(null);
+  }, []);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 gap-10">
+      {/* Header */}
+      <div className="text-center space-y-2">
+        <h1 className="text-4xl md:text-5xl font-extrabold text-foreground">
+          Ruleta de la <span className="text-primary">Suerte</span>
+        </h1>
+        <p className="text-muted-foreground text-lg">
+          Agrega items y gira para elegir un ganador
+        </p>
       </div>
+
+      {/* Main content */}
+      <div className="flex flex-col lg:flex-row items-center gap-12 w-full max-w-5xl">
+        {/* Wheel */}
+        <div className="flex-shrink-0">
+          <SpinWheel
+            items={items}
+            spinDuration={spinDuration}
+            onSpinEnd={handleSpinEnd}
+          />
+        </div>
+
+        {/* Controls */}
+        <WheelControls
+          onAddItem={handleAddItem}
+          onClearItems={handleClearItems}
+          spinDuration={spinDuration}
+          onSpinDurationChange={setSpinDuration}
+          itemCount={items.length}
+        />
+      </div>
+
+      {/* Winner Modal */}
+      <WinnerModal winner={winner} onClose={handleCloseModal} />
     </div>
   );
 };
