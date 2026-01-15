@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
 import { X, PartyPopper } from 'lucide-react';
+import type { WheelItem } from '@/types/wheel';
 
 interface WinnerModalProps {
-  winner: string | null;
+  winner: WheelItem | null;
   onClose: () => void;
 }
 
@@ -46,7 +47,11 @@ export const WinnerModal = ({ winner, onClose }: WinnerModalProps) => {
           </h2>
           
           <p className="text-4xl font-extrabold text-primary winner-text py-4">
-            {winner}
+            {winner.name}
+          </p>
+
+          <p className="text-lg text-muted-foreground">
+            Propuesto por <span className="text-foreground font-semibold">{winner.proposedBy}</span>
           </p>
 
           <button

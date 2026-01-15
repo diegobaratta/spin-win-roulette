@@ -2,14 +2,16 @@ import { useState, useCallback } from 'react';
 import { SpinWheel } from '@/components/SpinWheel';
 import { WheelControls } from '@/components/WheelControls';
 import { WinnerModal } from '@/components/WinnerModal';
+import type { WheelItem } from '@/types/wheel';
 
 const Index = () => {
-  const [items, setItems] = useState<string[]>([]);
+  const [items, setItems] = useState<WheelItem[]>([]);
   const [spinDuration, setSpinDuration] = useState(5);
-  const [winner, setWinner] = useState<string | null>(null);
+  const [winner, setWinner] = useState<WheelItem | null>(null);
 
-  const handleAddItem = useCallback((item: string, count: number) => {
-    setItems((prev) => [...prev, ...Array(count).fill(item)]);
+  const handleAddItem = useCallback((name: string, count: number, proposedBy: string) => {
+    const newItems = Array(count).fill(null).map(() => ({ name, proposedBy }));
+    setItems((prev) => [...prev, ...newItems]);
   }, []);
 
   const handleClearItems = useCallback(() => {
@@ -27,7 +29,7 @@ const Index = () => {
     });
   }, []);
 
-  const handleSpinEnd = useCallback((selectedItem: string) => {
+  const handleSpinEnd = useCallback((selectedItem: WheelItem) => {
     setWinner(selectedItem);
   }, []);
 
