@@ -41,11 +41,11 @@ const Index = () => {
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 gap-10">
       {/* Header */}
       <div className="text-center space-y-2">
-        <h1 className="text-4xl md:text-5xl font-extrabold text-foreground">
-          Ruleta de la <span className="text-primary">Suerte</span>
+        <h1 className="text-4xl md:text-5xl font-extrabold text-primary">
+          Ruletona
         </h1>
         <p className="text-muted-foreground text-lg">
-          Agrega items y gira para elegir un ganador
+          Un poco más de cine
         </p>
       </div>
 
