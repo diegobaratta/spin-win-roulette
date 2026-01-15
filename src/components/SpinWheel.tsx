@@ -100,6 +100,8 @@ export const SpinWheel = ({ items, spinDuration, onSpinEnd }: SpinWheelProps) =>
 
               // Only show text if segments are large enough
               const showText = segmentAngle >= 10;
+              const itemName = item?.name || '';
+              const displayName = itemName.length > 8 ? itemName.substring(0, 8) + '...' : itemName;
 
               return (
                 <g key={index}>
@@ -109,7 +111,7 @@ export const SpinWheel = ({ items, spinDuration, onSpinEnd }: SpinWheelProps) =>
                     stroke="hsl(230, 25%, 10%)"
                     strokeWidth="0.5"
                   />
-                  {showText && (
+                  {showText && displayName && (
                     <text
                       x={textX}
                       y={textY}
@@ -124,7 +126,7 @@ export const SpinWheel = ({ items, spinDuration, onSpinEnd }: SpinWheelProps) =>
                         fontFamily: 'Poppins, sans-serif'
                       }}
                     >
-                      {item.name.length > 8 ? item.name.substring(0, 8) + '...' : item.name}
+                      {displayName}
                     </text>
                   )}
                 </g>
