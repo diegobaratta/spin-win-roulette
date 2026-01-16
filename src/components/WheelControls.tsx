@@ -59,7 +59,7 @@ export const WheelControls = ({
   return (
     <div className="w-full">
       {/* Flex layout for controls */}
-      <div className="flex flex-col lg:flex-row gap-6">
+      <div className="flex flex-col lg:flex-row gap-6 lg:items-start">
         {/* Add item form */}
         <form onSubmit={handleSubmit} className="flex-1 space-y-4">
           <label className="control-label block mb-2">Agregar Película</label>
@@ -112,9 +112,9 @@ export const WheelControls = ({
         <div className="hidden lg:block w-px bg-border/30" />
 
         {/* Right side controls */}
-        <div className="flex flex-row lg:flex-col gap-4 lg:w-72">
+        <div className="flex flex-row lg:flex-col gap-4 lg:w-72 lg:items-start lg:self-start">
           {/* Spin duration */}
-          <div className="flex-1 space-y-2">
+          <div className="flex-1 lg:flex-none lg:w-full space-y-2">
             <label className="control-label block mb-2">Duración (seg)</label>
             <input
               type="number"
@@ -127,7 +127,7 @@ export const WheelControls = ({
           </div>
 
           {/* Item count and actions */}
-          <div className="flex-1 flex flex-col gap-3">
+          <div className="flex-1 lg:flex-none lg:w-full flex flex-col gap-3">
             <div className="flex items-center justify-between p-3 bg-secondary/30 rounded-lg border border-border/30">
               <span className="text-muted-foreground text-sm">
                 <span className="text-primary font-bold text-sm">
