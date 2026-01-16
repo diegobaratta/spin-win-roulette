@@ -30,8 +30,6 @@ export const ProbabilitiesModal = ({
     }
   }, [isOpen, onClose]);
 
-  if (!isOpen || !mounted) return null;
-
   const totalItems = items?.length || 0;
   const probabilities = useMemo(() => {
     if (!items || items.length === 0) return [];
@@ -60,6 +58,8 @@ export const ProbabilitiesModal = ({
       }))
       .sort((a, b) => b.probability - a.probability);
   }, [items, totalItems]);
+
+  if (!isOpen || !mounted) return null;
 
   const modalContent = (
     <div
