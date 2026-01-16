@@ -2,12 +2,14 @@ import { useState, useCallback } from "react";
 import { SpinWheel } from "@/components/SpinWheel";
 import { WheelControls } from "@/components/WheelControls";
 import { WinnerModal } from "@/components/WinnerModal";
+import { ProbabilitiesModal } from "@/components/ProbabilitiesModal";
 import type { WheelItem } from "@/types/wheel";
 
 const Index = () => {
   const [items, setItems] = useState<WheelItem[]>([]);
   const [spinDuration, setSpinDuration] = useState(5);
   const [winner, setWinner] = useState<WheelItem | null>(null);
+  const [showProbabilities, setShowProbabilities] = useState(false);
 
   const handleAddItem = useCallback(
     (name: string, count: number, proposedBy: string) => {
@@ -60,7 +62,14 @@ const Index = () => {
 
       {/* Main content container with dark background */}
       <main className="flex-1 w-full max-w-7xl flex flex-col items-center justify-center py-8 md:py-12">
-        <div className="w-full bg-background rounded-3xl shadow-2xl p-6 md:p-8 lg:p-12 flex flex-col items-center gap-8 md:gap-12">
+        <div className="w-full bg-background rounded-3xl shadow-2xl p-6 md:p-8 lg:p-12 flex flex-col items-center gap-8 md:gap-12 relative">
+          {/* Probabilities button - top right */}
+          <button
+            onClick={() => setShowProbabilities(true)}
+            className="absolute top-4 right-4 md:top-6 md:right-6 bg-primary text-primary-foreground px-4 py-2 md:px-6 md:py-3 rounded-lg font-bold text-sm md:text-base uppercase tracking-wider shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200"
+          >
+            Probabilidades
+          </button>
           {/* Wheel - Centered and prominent */}
           <div className="flex-shrink-0">
             <SpinWheel
@@ -86,6 +95,13 @@ const Index = () => {
 
       {/* Winner Modal */}
       <WinnerModal winner={winner} onClose={handleCloseModal} />
+
+      {/* Probabilities Modal */}
+      <ProbabilitiesModal
+        items={items}
+        isOpen={showProbabilities}
+        onClose={() => setShowProbabilities(false)}
+      />
     </div>
   );
 };

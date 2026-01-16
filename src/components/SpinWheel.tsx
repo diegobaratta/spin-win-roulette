@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useMemo } from "react";
 import type { WheelItem } from "@/types/wheel";
 
 interface SpinWheelProps {
@@ -17,6 +17,18 @@ const SEGMENT_COLORS = [
   "hsl(270, 70%, 60%)", // purple
   "hsl(175, 70%, 45%)", // teal
 ];
+
+// Generate gibberish text for each slot (deterministic based on index)
+const generateGibberish = (index: number, length: number = 8) => {
+  const chars =
+    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  let result = "";
+  const seed = index * 7919; // Prime number for better distribution
+  for (let i = 0; i < length; i++) {
+    result += chars[(seed + i * 17) % chars.length];
+  }
+  return result;
+};
 
 export const SpinWheel = ({
   items,
@@ -56,6 +68,76 @@ export const SpinWheel = ({
 
   const segmentAngle = items.length > 0 ? 360 / items.length : 360;
 
+  // Maximum items threshold - after this, show all slots with gibberish text
+  const MAX_ITEMS_FOR_NORMAL_TEXT = 200;
+  const useGibberishMode = items.length > MAX_ITEMS_FOR_NORMAL_TEXT;
+
+  // Optimize rendering for large numbers of items
+  const shouldShowText = items.length <= 100;
+  // Show text more frequently for better visual feedback
+  const textEveryN =
+    items.length > 1000
+      ? Math.ceil(items.length / 100) // Every ~100 items for very large sets
+      : items.length > 500
+      ? Math.ceil(items.length / 60) // Every ~60 items for large sets
+      : items.length > 100
+      ? Math.ceil(items.length / 40) // Every ~40 items for medium sets
+      : 1;
+
+  // Show dots/numbers for segments without text
+  const showVisualIndicators = items.length > 100 && !useGibberishMode;
+
+  // Memoize segments calculation
+  const segments = useMemo(() => {
+    return items.map((item, index) => {
+      const startAngle = index * segmentAngle - 90;
+      const endAngle = (index + 1) * segmentAngle - 90;
+      const largeArc = segmentAngle > 180 ? 1 : 0;
+
+      const startRad = (startAngle * Math.PI) / 180;
+      const endRad = (endAngle * Math.PI) / 180;
+
+      const x1 = 50 + 50 * Math.cos(startRad);
+      const y1 = 50 + 50 * Math.sin(startRad);
+      const x2 = 50 + 50 * Math.cos(endRad);
+      const y2 = 50 + 50 * Math.sin(endRad);
+
+      const midAngle = (startAngle + endAngle) / 2;
+      const midRad = (midAngle * Math.PI) / 180;
+      // Position text near the outer edge of the wheel
+      const textX = 50 + 45 * Math.cos(midRad);
+      const textY = 50 + 45 * Math.sin(midRad);
+
+      const pathD =
+        items.length === 1
+          ? `M 50 50 m -50 0 a 50 50 0 1 0 100 0 a 50 50 0 1 0 -100 0`
+          : `M 50 50 L ${x1} ${y1} A 50 50 0 ${largeArc} 1 ${x2} ${y2} Z`;
+
+      return {
+        index,
+        pathD,
+        color: SEGMENT_COLORS[index % SEGMENT_COLORS.length],
+        textX,
+        textY,
+        midAngle,
+        itemName: item?.name || "",
+        gibberish: generateGibberish(index, 6), // Short gibberish for compact display
+      };
+    });
+  }, [items, segmentAngle]);
+
+  // Calculate font size
+  const fontSize = useMemo(() => {
+    if (items.length > 30) return "1.8";
+    if (items.length > 25) return "2";
+    if (items.length > 20) return "2.2";
+    if (items.length > 15) return "2.5";
+    if (items.length > 12) return "3";
+    if (items.length > 8) return "3.5";
+    if (items.length > 5) return "4";
+    return "4.5";
+  }, [items.length]);
+
   return (
     <div className="relative flex flex-col items-center justify-center">
       {/* Wheel wrapper - keeps everything centered */}
@@ -75,104 +157,104 @@ export const SpinWheel = ({
             transition: isSpinning
               ? `transform ${spinDuration}s cubic-bezier(0.2, 0.8, 0.3, 1)`
               : "none",
+            willChange: isSpinning ? "transform" : "auto",
+            transformOrigin: "center center",
           }}
         >
           {items.length === 0 ? (
             <div className="w-full h-full bg-card"></div>
           ) : (
-            <svg viewBox="0 0 100 100" className="w-full h-full">
-              {items.map((item, index) => {
-                const startAngle = index * segmentAngle - 90;
-                const endAngle = (index + 1) * segmentAngle - 90;
-                const largeArc = segmentAngle > 180 ? 1 : 0;
+            <svg
+              viewBox="0 0 100 100"
+              className="w-full h-full"
+              style={{ willChange: "transform" }}
+            >
+              {segments.map((segment) => {
+                // In gibberish mode, show text in all slots
+                if (useGibberishMode) {
+                  return (
+                    <g key={segment.index}>
+                      <path
+                        d={segment.pathD}
+                        fill={segment.color}
+                        stroke="hsl(230, 25%, 10%)"
+                        strokeWidth="0.3"
+                      />
+                      <text
+                        x={segment.textX}
+                        y={segment.textY}
+                        fill="black"
+                        fontSize="1"
+                        fontWeight="normal"
+                        textAnchor="start"
+                        dominantBaseline="middle"
+                        transform={`rotate(${segment.midAngle}, ${segment.textX}, ${segment.textY})`}
+                        style={{
+                          fontFamily: "monospace",
+                          opacity: 0.6,
+                        }}
+                      >
+                        {segment.gibberish}
+                      </text>
+                    </g>
+                  );
+                }
 
-                const startRad = (startAngle * Math.PI) / 180;
-                const endRad = (endAngle * Math.PI) / 180;
+                // Normal mode logic
+                const showText =
+                  shouldShowText &&
+                  segment.itemName &&
+                  segment.index % textEveryN === 0;
 
-                const x1 = 50 + 50 * Math.cos(startRad);
-                const y1 = 50 + 50 * Math.sin(startRad);
-                const x2 = 50 + 50 * Math.cos(endRad);
-                const y2 = 50 + 50 * Math.sin(endRad);
-
-                const midAngle = (startAngle + endAngle) / 2;
-                const midRad = (midAngle * Math.PI) / 180;
-                // Position text with padding from center button
-                const textX = 50 + 18 * Math.cos(midRad);
-                const textY = 50 + 18 * Math.sin(midRad);
-
-                const pathD =
-                  items.length === 1
-                    ? `M 50 50 m -50 0 a 50 50 0 1 0 100 0 a 50 50 0 1 0 -100 0`
-                    : `M 50 50 L ${x1} ${y1} A 50 50 0 ${largeArc} 1 ${x2} ${y2} Z`;
-
-                const itemName = item?.name || "";
-
-                // Calculate font size based on number of items (more items = smaller font)
-                // Always show text, but scale it down for many items
-                const fontSize =
-                  items.length > 30
-                    ? "1.8"
-                    : items.length > 25
-                    ? "2"
-                    : items.length > 20
-                    ? "2.2"
-                    : items.length > 15
-                    ? "2.5"
-                    : items.length > 12
-                    ? "3"
-                    : items.length > 8
-                    ? "3.5"
-                    : items.length > 5
-                    ? "4"
-                    : "4.5";
-
-                // Allow more characters since text goes radially, but truncate more aggressively for many items
-                const maxChars =
-                  items.length > 30
-                    ? 4
-                    : items.length > 25
-                    ? 5
-                    : items.length > 20
-                    ? 6
-                    : items.length > 15
-                    ? 8
-                    : items.length > 12
-                    ? 10
-                    : items.length > 8
-                    ? 12
-                    : 15;
-
-                const displayName =
-                  itemName.length > maxChars
-                    ? itemName.substring(0, maxChars) + "…"
-                    : itemName;
+                // Show visual indicator (dot) for segments without text
+                // Show more frequently to make it clear there's data
+                const indicatorFrequency =
+                  items.length > 1000
+                    ? Math.max(1, Math.floor(items.length / 300)) // ~300 indicators for very large sets
+                    : Math.max(1, Math.floor(items.length / 150)); // ~150 indicators for large sets
+                const showIndicator =
+                  showVisualIndicators &&
+                  !showText &&
+                  segment.index % indicatorFrequency === 0;
 
                 return (
-                  <g key={index}>
+                  <g key={segment.index}>
                     <path
-                      d={pathD}
-                      fill={SEGMENT_COLORS[index % SEGMENT_COLORS.length]}
+                      d={segment.pathD}
+                      fill={segment.color}
                       stroke="hsl(230, 25%, 10%)"
                       strokeWidth="0.5"
                     />
-                    {displayName && (
+                    {showText && (
                       <text
-                        x={textX}
-                        y={textY}
+                        x={segment.textX}
+                        y={segment.textY}
                         fill="black"
                         fontSize={fontSize}
                         fontWeight="bold"
                         textAnchor="start"
                         dominantBaseline="middle"
-                        transform={`rotate(${midAngle}, ${textX}, ${textY})`}
+                        transform={`rotate(${segment.midAngle}, ${segment.textX}, ${segment.textY})`}
                         style={{
                           textShadow: "1px 1px 2px rgba(255,255,255,0.8)",
                           fontFamily: "Poppins, sans-serif",
                           letterSpacing: "0.1em",
                         }}
                       >
-                        {displayName}
+                        {segment.itemName}
                       </text>
+                    )}
+                    {showIndicator && (
+                      <circle
+                        cx={segment.textX}
+                        cy={segment.textY}
+                        r="1"
+                        fill="black"
+                        opacity="0.7"
+                        style={{
+                          filter: "drop-shadow(0 0 1px rgba(255,255,255,0.8))",
+                        }}
+                      />
                     )}
                   </g>
                 );
@@ -199,6 +281,19 @@ export const SpinWheel = ({
       {items.length === 0 && (
         <p className="mt-8 text-muted-foreground text-center text-lg md:text-xl font-medium max-w-md">
           Agrega items para comenzar
+        </p>
+      )}
+
+      {/* Performance notice for many items */}
+      {items.length > 100 && !useGibberishMode && (
+        <p className="mt-4 text-xs text-muted-foreground text-center max-w-md">
+          Con {items.length} items, el texto se muestra parcialmente para
+          optimizar el rendimiento
+        </p>
+      )}
+      {useGibberishMode && (
+        <p className="mt-4 text-xs text-muted-foreground text-center max-w-md">
+          Modo optimizado: mostrando todos los slots con texto compacto
         </p>
       )}
     </div>
