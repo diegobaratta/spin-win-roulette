@@ -333,7 +333,7 @@ export const SpinWheel = ({
       {/* Empty state message - below the wheel */}
       {items.length === 0 && (
         <p className="mt-8 text-muted-foreground text-center text-lg md:text-xl font-medium max-w-md">
-          Agrega items para comenzar
+          Agrega películas para comenzar
         </p>
       )}
 

@@ -61,7 +61,7 @@ export const WheelControls = ({
       <div className="flex flex-col lg:flex-row gap-6">
         {/* Add item form */}
         <form onSubmit={handleSubmit} className="flex-1 space-y-4">
-          <label className="control-label block mb-2">Agregar Item</label>
+          <label className="control-label block mb-2">Agregar Película</label>
           <div className="flex gap-3">
             <input
               type="text"
@@ -125,7 +125,9 @@ export const WheelControls = ({
                 <span className="text-primary font-bold text-xl">
                   {itemCount}
                 </span>{" "}
-                <span className="text-xs uppercase tracking-wider">items</span>
+                <span className="text-xs uppercase tracking-wider">
+                  películas
+                </span>
               </span>
               {itemCount > 0 && (
                 <button
