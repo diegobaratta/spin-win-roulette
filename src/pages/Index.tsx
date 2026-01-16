@@ -52,16 +52,6 @@ const Index = () => {
           </Tabs>
         </div>
       </main>
-
-      {/* Footer */}
-      <footer className="w-full max-w-7xl text-center py-4 space-y-1">
-        <p className="text-black text-sm">
-          Creada por HaCkKpO para Un Poco Mas de Cine | 2026
-        </p>
-        <p className="text-black text-xs opacity-70">
-          Licencia: CC BY-NC 4.0 (Uso no comercial)
-        </p>
-      </footer>
     </div>
   );
 };
