@@ -2,6 +2,8 @@ import { useState, useCallback, useMemo, useEffect } from "react";
 import { SpinWheel } from "@/components/SpinWheel";
 import { WinnerModal } from "@/components/WinnerModal";
 import { Plus, Trash2, Shuffle } from "lucide-react";
+import { shuffleArray } from "@/lib/array";
+import { readJsonStorage, writeJsonStorage } from "@/lib/storage";
 import type { WheelItem } from "@/types/wheel";
 
 interface MultiplierItem {
@@ -19,36 +21,25 @@ const DEFAULT_MULTIPLIERS: MultiplierItem[] = [
 
 const STORAGE_KEY = "ruletona.multipliers";
 
-// Shuffle array function
-const shuffleArray = <T,>(array: T[]): T[] => {
-  const shuffled = [...array];
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-  return shuffled;
+const isMultiplierArray = (value: unknown): value is MultiplierItem[] => {
+  if (!Array.isArray(value)) return false;
+  return value.every(
+    (item) =>
+      item &&
+      typeof item.name === "string" &&
+      typeof item.quantity === "number" &&
+      item.quantity >= 1
+  );
 };
 
 const loadMultipliers = (): MultiplierItem[] => {
-  if (typeof window === "undefined") return shuffleArray([...DEFAULT_MULTIPLIERS]);
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return shuffleArray([...DEFAULT_MULTIPLIERS]);
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return shuffleArray([...DEFAULT_MULTIPLIERS]);
-    const sanitized = parsed.filter(
-      (item) =>
-        item &&
-        typeof item.name === "string" &&
-        typeof item.quantity === "number" &&
-        item.quantity >= 1
-    );
-    return sanitized.length > 0
-      ? sanitized
-      : shuffleArray([...DEFAULT_MULTIPLIERS]);
-  } catch {
-    return shuffleArray([...DEFAULT_MULTIPLIERS]);
-  }
+  const fallback = shuffleArray([...DEFAULT_MULTIPLIERS]);
+  const stored = readJsonStorage<MultiplierItem[]>(
+    STORAGE_KEY,
+    fallback,
+    isMultiplierArray
+  );
+  return stored.length > 0 ? stored : fallback;
 };
 
 export const MultiplicadorTab = () => {
@@ -63,8 +54,7 @@ export const MultiplicadorTab = () => {
   const [shuffleKey, setShuffleKey] = useState(0); // Force re-shuffle when changed
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(multipliers));
+    writeJsonStorage(STORAGE_KEY, multipliers);
   }, [multipliers]);
 
   // Convert multipliers to wheel items (expanding by quantity and shuffling)
@@ -79,7 +69,7 @@ export const MultiplicadorTab = () => {
       }
     });
     // Shuffle the expanded items so they're distributed throughout the wheel
-    return shuffleArray(wheelItems);
+    return shuffleArray(wheelItems, shuffleKey);
   }, [multipliers, shuffleKey]);
 
   const handleSpinEnd = useCallback((selectedItem: WheelItem) => {
@@ -121,9 +111,7 @@ export const MultiplicadorTab = () => {
   const handleQuantityChange = (index: number, quantity: number) => {
     if (quantity < 1) return;
     setMultipliers(
-      multipliers.map((item, i) =>
-        i === index ? { ...item, quantity } : item
-      )
+      multipliers.map((item, i) => (i === index ? { ...item, quantity } : item))
     );
   };
 
@@ -240,7 +228,9 @@ export const MultiplicadorTab = () => {
               ))}
             </div>
             <div className="text-sm text-muted-foreground text-center pt-2">
-              Total: <span className="text-primary font-bold">{items.length}</span> items en la ruleta
+              Total:{" "}
+              <span className="text-primary font-bold">{items.length}</span>{" "}
+              items en la ruleta
             </div>
           </div>
 
@@ -255,14 +245,18 @@ export const MultiplicadorTab = () => {
               onChange={(e) => setSpinDuration(parseFloat(e.target.value) || 5)}
               min={1}
               step={0.5}
-              className="input-field w-full"
+              className="input-field w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
           </div>
         </div>
       </div>
 
       {/* Winner Modal */}
-      <WinnerModal winner={winner} onClose={handleCloseModal} showProposedBy={false} />
+      <WinnerModal
+        winner={winner}
+        onClose={handleCloseModal}
+        showProposedBy={false}
+      />
     </div>
   );
 };

@@ -1,4 +1,4 @@
-import { useRef, useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import type { WheelItem } from "@/types/wheel";
 
 interface SpinWheelProps {
@@ -18,18 +18,6 @@ const SEGMENT_COLORS = [
   "hsl(175, 70%, 45%)", // teal
 ];
 
-// Generate gibberish text for each slot (deterministic based on index)
-const generateGibberish = (index: number, length: number = 8) => {
-  const chars =
-    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-  let result = "";
-  const seed = index * 7919; // Prime number for better distribution
-  for (let i = 0; i < length; i++) {
-    result += chars[(seed + i * 17) % chars.length];
-  }
-  return result;
-};
-
 // Check if item name is a multiplier pattern (x1, X1, x 1, etc.)
 const isMultiplierPattern = (name: string): boolean => {
   const normalized = name.trim().toLowerCase();
@@ -44,7 +32,6 @@ export const SpinWheel = ({
 }: SpinWheelProps) => {
   const [isSpinning, setIsSpinning] = useState(false);
   const [rotation, setRotation] = useState(0);
-  const wheelRef = useRef<HTMLDivElement>(null);
 
   const handleSpin = () => {
     if (isSpinning || items.length === 0) return;
@@ -72,26 +59,8 @@ export const SpinWheel = ({
 
   const segmentAngle = items.length > 0 ? 360 / items.length : 360;
 
-  // Maximum items threshold - after this, show all slots with gibberish text
-  const MAX_ITEMS_FOR_NORMAL_TEXT = 200;
-  const useGibberishMode = items.length > MAX_ITEMS_FOR_NORMAL_TEXT;
-
   // Optimize rendering for large numbers of items
-  const useCompactTextMode = items.length > 100 && items.length <= 600;
-  const shouldShowText = items.length <= 100 || useCompactTextMode;
-  // Show text more frequently for better visual feedback
-  const textEveryN =
-    items.length > 1000
-      ? Math.ceil(items.length / 100) // Every ~100 items for very large sets
-      : items.length > 500
-      ? Math.ceil(items.length / 60) // Every ~60 items for large sets
-      : items.length > 100
-      ? Math.ceil(items.length / 40) // Every ~40 items for medium sets
-      : 1;
-  const effectiveTextEveryN = useCompactTextMode ? 1 : textEveryN;
-
-  // Show dots/numbers for segments without text
-  const showVisualIndicators = items.length > 100 && !useGibberishMode;
+  const useCompactTextMode = items.length > 100;
 
   // Calculate base font size (needed for text positioning)
   const baseFontSize = useMemo(() => {
@@ -169,7 +138,6 @@ export const SpinWheel = ({
         textY,
         midAngle,
         itemName: item?.name || "",
-        gibberish: generateGibberish(index, 6), // Short gibberish for compact display
         adjustedFontSize: adjustedFontSize.toString(), // Font size adjusted to fit
         compactFontSize: Math.max(0.7, adjustedFontSize * 0.55).toString(),
       };
@@ -188,7 +156,6 @@ export const SpinWheel = ({
 
         {/* Wheel container */}
         <div
-          ref={wheelRef}
           className="relative w-[520px] h-[520px] md:w-[620px] md:h-[620px] lg:w-[700px] lg:h-[700px] rounded-full overflow-hidden"
           style={{
             transform: `rotate(${rotation}deg)`,
@@ -208,47 +175,7 @@ export const SpinWheel = ({
               style={{ willChange: "transform" }}
             >
               {segments.map((segment) => {
-                // In gibberish mode, show text in all slots
-                if (useGibberishMode) {
-                  return (
-                    <g key={segment.index}>
-                      <path d={segment.pathD} fill={segment.color} />
-                      <text
-                        x={segment.textX}
-                        y={segment.textY}
-                        fill="black"
-                        fontSize="1"
-                        fontWeight="normal"
-                        textAnchor="end"
-                        dominantBaseline="middle"
-                        transform={`rotate(${segment.midAngle}, ${segment.textX}, ${segment.textY})`}
-                        style={{
-                          fontFamily: "monospace",
-                          opacity: 0.6,
-                        }}
-                      >
-                        {segment.gibberish}
-                      </text>
-                    </g>
-                  );
-                }
-
-                // Normal mode logic
-                const showText =
-                  shouldShowText &&
-                  segment.itemName &&
-                  segment.index % effectiveTextEveryN === 0;
-
-                // Show visual indicator (dot) for segments without text
-                // Show more frequently to make it clear there's data
-                const indicatorFrequency =
-                  items.length > 1000
-                    ? Math.max(1, Math.floor(items.length / 300)) // ~300 indicators for very large sets
-                    : Math.max(1, Math.floor(items.length / 150)); // ~150 indicators for large sets
-                const showIndicator =
-                  showVisualIndicators &&
-                  !showText &&
-                  segment.index % indicatorFrequency === 0;
+                const showText = Boolean(segment.itemName);
 
                 return (
                   <g key={segment.index}>
@@ -290,25 +217,6 @@ export const SpinWheel = ({
                           </text>
                         );
                       })()}
-                    {showIndicator && (
-                      <text
-                        x={segment.textX}
-                        y={segment.textY}
-                        fill="black"
-                        fontSize="0.7"
-                        fontWeight="bold"
-                        textAnchor="end"
-                        dominantBaseline="middle"
-                        transform={`rotate(${segment.midAngle}, ${segment.textX}, ${segment.textY})`}
-                        style={{
-                          fontFamily: "Poppins, sans-serif",
-                          opacity: 0.6,
-                          letterSpacing: "0.05em",
-                        }}
-                      >
-                        {segment.itemName.slice(0, 2)}
-                      </text>
-                    )}
                   </g>
                 );
               })}
@@ -338,15 +246,9 @@ export const SpinWheel = ({
       )}
 
       {/* Performance notice for many items */}
-      {items.length > 100 && !useGibberishMode && (
+      {items.length > 100 && (
         <p className="mt-8 text-xs text-muted-foreground text-center max-w-md">
-          Con {items.length} items, el texto se muestra parcialmente para
-          optimizar el rendimiento
-        </p>
-      )}
-      {useGibberishMode && (
-        <p className="mt-8 text-xs text-muted-foreground text-center max-w-md">
-          Modo optimizado: mostrando todos los slots con texto compacto
+          Modo compacto: mostrando todos los slots con texto reducido
         </p>
       )}
     </div>

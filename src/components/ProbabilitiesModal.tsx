@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import type { WheelItem } from "@/types/wheel";
 
@@ -13,6 +14,12 @@ export const ProbabilitiesModal = ({
   isOpen,
   onClose,
 }: ProbabilitiesModalProps) => {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   useEffect(() => {
     if (isOpen) {
       const handleEscape = (e: KeyboardEvent) => {
@@ -23,36 +30,40 @@ export const ProbabilitiesModal = ({
     }
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  const totalItems = items?.length || 0;
+  const probabilities = useMemo(() => {
+    if (!items || items.length === 0) return [];
 
-  // Calculate probabilities
-  const totalItems = items.length;
-  const itemCounts = new Map<string, { count: number; proposedBy: string }>();
+    const itemCounts = new Map<string, { count: number; proposedBy: string }>();
 
-  items.forEach((item) => {
-    const existing = itemCounts.get(item.name);
-    if (existing) {
-      existing.count++;
-    } else {
-      itemCounts.set(item.name, {
-        count: 1,
-        proposedBy: item.proposedBy,
-      });
-    }
-  });
+    items.forEach((item) => {
+      if (!item || !item.name) return;
+      const existing = itemCounts.get(item.name);
+      if (existing) {
+        existing.count++;
+      } else {
+        itemCounts.set(item.name, {
+          count: 1,
+          proposedBy: item.proposedBy || "Anónimo",
+        });
+      }
+    });
 
-  const probabilities = Array.from(itemCounts.entries())
-    .map(([name, data]) => ({
-      name,
-      count: data.count,
-      probability: totalItems > 0 ? (data.count / totalItems) * 100 : 0,
-      proposedBy: data.proposedBy,
-    }))
-    .sort((a, b) => b.probability - a.probability);
+    return Array.from(itemCounts.entries())
+      .map(([name, data]) => ({
+        name,
+        count: data.count,
+        probability: totalItems > 0 ? (data.count / totalItems) * 100 : 0,
+        proposedBy: data.proposedBy,
+      }))
+      .sort((a, b) => b.probability - a.probability);
+  }, [items, totalItems]);
 
-  return (
+  if (!isOpen || !mounted) return null;
+
+  const modalContent = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
@@ -92,9 +103,9 @@ export const ProbabilitiesModal = ({
                   </tr>
                 </thead>
                 <tbody>
-                  {probabilities.map((item, index) => (
+                  {probabilities.map((item) => (
                     <tr
-                      key={index}
+                      key={`${item.name}-${item.proposedBy}`}
                       className="border-b border-border/50 hover:bg-secondary/30 transition-colors"
                     >
                       <td className="py-3 px-4">
@@ -142,4 +153,6 @@ export const ProbabilitiesModal = ({
       </div>
     </div>
   );
+
+  return createPortal(modalContent, document.body);
 };

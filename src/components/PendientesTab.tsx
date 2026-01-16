@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Download, Upload, Plus, Trash2 } from "lucide-react";
+import { readJsonStorage, writeJsonStorage } from "@/lib/storage";
 
 interface PendingItem {
   id: string;
@@ -10,34 +11,30 @@ interface PendingItem {
 
 const STORAGE_KEY = "ruletona.pendingItems";
 
+const isPendingItemArray = (value: unknown): value is PendingItem[] => {
+  if (!Array.isArray(value)) return false;
+  return value.every(
+    (item) =>
+      item &&
+      typeof item.id === "string" &&
+      typeof item.name === "string" &&
+      typeof item.quantity === "number" &&
+      typeof item.notes === "string"
+  );
+};
+
 const loadPendingItems = (): PendingItem[] => {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (item) =>
-        item &&
-        typeof item.id === "string" &&
-        typeof item.name === "string" &&
-        typeof item.quantity === "number" &&
-        typeof item.notes === "string"
-    );
-  } catch {
-    return [];
-  }
+  return readJsonStorage<PendingItem[]>(STORAGE_KEY, [], isPendingItemArray);
 };
 
 export const PendientesTab = () => {
   const [items, setItems] = useState<PendingItem[]>(() => loadPendingItems());
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState<PendingItem | null>(null);
+  const [isNewItem, setIsNewItem] = useState(false);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    writeJsonStorage(STORAGE_KEY, items);
   }, [items]);
 
   const handleAdd = () => {
@@ -50,11 +47,13 @@ export const PendientesTab = () => {
     setItems([...items, newItem]);
     setEditingId(newItem.id);
     setEditForm({ ...newItem });
+    setIsNewItem(true);
   };
 
   const handleEdit = (item: PendingItem) => {
     setEditingId(item.id);
     setEditForm({ ...item });
+    setIsNewItem(false);
   };
 
   const handleSave = () => {
@@ -62,33 +61,165 @@ export const PendientesTab = () => {
     setItems(items.map((item) => (item.id === editingId ? editForm : item)));
     setEditingId(null);
     setEditForm(null);
+    setIsNewItem(false);
   };
 
   const handleCancel = () => {
+    if (isNewItem && editingId) {
+      setItems(items.filter((item) => item.id !== editingId));
+    }
     setEditingId(null);
     setEditForm(null);
+    setIsNewItem(false);
   };
 
   const handleDelete = (id: string) => {
     setItems(items.filter((item) => item.id !== id));
+    if (editingId === id) {
+      setEditingId(null);
+      setEditForm(null);
+      setIsNewItem(false);
+    }
   };
 
-  const handleFieldChange = (field: keyof PendingItem, value: string | number) => {
+  const handleFieldChange = (
+    field: keyof PendingItem,
+    value: string | number
+  ) => {
     if (!editForm) return;
     setEditForm({ ...editForm, [field]: value });
+  };
+
+  const handleExport = () => {
+    if (items.length === 0) return;
+    const escape = (value: string | number) =>
+      `"${String(value).replace(/"/g, '""')}"`;
+    const header = ["Nombre", "Cantidad", "Notas"].map(escape).join(",");
+    const rows = items.map((item) =>
+      [item.name, item.quantity, item.notes].map(escape).join(",")
+    );
+    const csv = "\uFEFF" + [header, ...rows].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "pendientes.xlsx.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImport = () => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".csv";
+    input.onchange = (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const text = event.target?.result as string;
+        if (!text) return;
+
+        // Remove BOM if present
+        const cleanText = text.replace(/^\uFEFF/, "");
+        const lines = cleanText.split("\n").filter((line) => line.trim());
+
+        if (lines.length < 2) {
+          alert(
+            "El archivo CSV debe tener al menos una fila de encabezado y una fila de datos"
+          );
+          return;
+        }
+
+        // Skip header row
+        const dataLines = lines.slice(1);
+        const importedItems: PendingItem[] = [];
+
+        for (const line of dataLines) {
+          // Simple CSV parsing (handles quoted values)
+          const values: string[] = [];
+          let current = "";
+          let inQuotes = false;
+
+          for (let i = 0; i < line.length; i++) {
+            const char = line[i];
+            if (char === '"') {
+              if (inQuotes && line[i + 1] === '"') {
+                current += '"';
+                i++;
+              } else {
+                inQuotes = !inQuotes;
+              }
+            } else if (char === "," && !inQuotes) {
+              values.push(current.trim());
+              current = "";
+            } else {
+              current += char;
+            }
+          }
+          values.push(current.trim());
+
+          if (values.length >= 3) {
+            const name = values[0].replace(/^"|"$/g, "").replace(/""/g, '"');
+            const quantity = parseInt(values[1].replace(/^"|"$/g, "")) || 1;
+            const notes =
+              values[2].replace(/^"|"$/g, "").replace(/""/g, '"') || "";
+
+            if (name) {
+              importedItems.push({
+                id:
+                  Date.now().toString() +
+                  Math.random().toString(36).substr(2, 9),
+                name,
+                quantity: Math.max(1, quantity),
+                notes,
+              });
+            }
+          }
+        }
+
+        if (importedItems.length > 0) {
+          setItems((prev) => [...prev, ...importedItems]);
+        } else {
+          alert("No se pudieron importar items del archivo CSV");
+        }
+      };
+      reader.readAsText(file, "UTF-8");
+    };
+    input.click();
   };
 
   return (
     <div className="w-full space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-bold text-foreground">Pendientes</h2>
-        <button
-          onClick={handleAdd}
-          className="bg-primary text-primary-foreground px-4 py-2 rounded-lg font-semibold hover:bg-primary/90 transition-all duration-200 flex items-center gap-2"
-        >
-          <Plus size={20} />
-          Agregar
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={handleImport}
+            className="bg-secondary text-foreground px-4 py-2 rounded-lg font-semibold hover:bg-secondary/80 transition-all duration-200 flex items-center gap-2"
+          >
+            <Upload size={20} />
+            Importar
+          </button>
+          <button
+            onClick={handleExport}
+            disabled={items.length === 0}
+            className="bg-secondary text-foreground px-4 py-2 rounded-lg font-semibold hover:bg-secondary/80 transition-all duration-200 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <Download size={20} />
+            Exportar
+          </button>
+          <button
+            onClick={handleAdd}
+            className="bg-primary text-primary-foreground px-4 py-2 rounded-lg font-semibold hover:bg-primary/90 transition-all duration-200 flex items-center gap-2"
+          >
+            <Plus size={20} />
+            Agregar
+          </button>
+        </div>
       </div>
 
       {items.length === 0 ? (
@@ -126,7 +257,9 @@ export const PendientesTab = () => {
                         <input
                           type="text"
                           value={editForm?.name || ""}
-                          onChange={(e) => handleFieldChange("name", e.target.value)}
+                          onChange={(e) =>
+                            handleFieldChange("name", e.target.value)
+                          }
                           className="input-field w-full"
                           placeholder="Nombre"
                         />
@@ -136,17 +269,22 @@ export const PendientesTab = () => {
                           type="number"
                           value={editForm?.quantity || 1}
                           onChange={(e) =>
-                            handleFieldChange("quantity", parseInt(e.target.value) || 1)
+                            handleFieldChange(
+                              "quantity",
+                              parseInt(e.target.value) || 1
+                            )
                           }
                           min={1}
-                          className="input-field w-20 text-center"
+                          className="input-field w-20 text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                         />
                       </td>
                       <td className="py-3 px-4">
                         <input
                           type="text"
                           value={editForm?.notes || ""}
-                          onChange={(e) => handleFieldChange("notes", e.target.value)}
+                          onChange={(e) =>
+                            handleFieldChange("notes", e.target.value)
+                          }
                           className="input-field w-full"
                           placeholder="Notas"
                         />
@@ -170,9 +308,13 @@ export const PendientesTab = () => {
                     </>
                   ) : (
                     <>
-                      <td className="py-3 px-4 font-medium">{item.name || "-"}</td>
+                      <td className="py-3 px-4 font-medium">
+                        {item.name || "-"}
+                      </td>
                       <td className="py-3 px-4 text-center">
-                        <span className="text-primary font-bold">{item.quantity}</span>
+                        <span className="text-primary font-bold">
+                          {item.quantity}
+                        </span>
                       </td>
                       <td className="py-3 px-4 text-muted-foreground">
                         {item.notes || "-"}

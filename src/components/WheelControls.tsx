@@ -21,6 +21,7 @@ export const WheelControls = ({
   const [itemName, setItemName] = useState("");
   const [itemQuantity, setItemQuantity] = useState<string | number>(1);
   const [proposedBy, setProposedBy] = useState("");
+  const [clipboardText, setClipboardText] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,6 +99,13 @@ export const WheelControls = ({
             className="input-field w-full"
             maxLength={50}
           />
+          <textarea
+            value={clipboardText}
+            onChange={(e) => setClipboardText(e.target.value)}
+            placeholder="Pegar texto del chat aca"
+            rows={5}
+            className="input-field w-full resize-y min-h-[120px]"
+          />
         </form>
 
         {/* Divider */}
@@ -114,7 +122,7 @@ export const WheelControls = ({
               onChange={handleDurationChange}
               min={1}
               step={0.5}
-              className="input-field w-full"
+              className="input-field w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
           </div>
 
@@ -122,10 +130,10 @@ export const WheelControls = ({
           <div className="flex-1 flex flex-col gap-3">
             <div className="flex items-center justify-between p-3 bg-secondary/30 rounded-lg border border-border/30">
               <span className="text-muted-foreground text-sm">
-                <span className="text-primary font-bold text-xl">
+                <span className="text-primary font-bold text-sm">
                   {itemCount}
                 </span>{" "}
-                <span className="text-xs uppercase tracking-wider">
+                <span className="text-sm uppercase tracking-wider">
                   películas
                 </span>
               </span>
