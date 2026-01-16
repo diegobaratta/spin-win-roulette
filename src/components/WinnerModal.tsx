@@ -5,9 +5,10 @@ import type { WheelItem } from '@/types/wheel';
 interface WinnerModalProps {
   winner: WheelItem | null;
   onClose: () => void;
+  showProposedBy?: boolean; // Optional prop to show/hide "Propuesto por" text
 }
 
-export const WinnerModal = ({ winner, onClose }: WinnerModalProps) => {
+export const WinnerModal = ({ winner, onClose, showProposedBy = true }: WinnerModalProps) => {
   useEffect(() => {
     if (winner) {
       const handleEscape = (e: KeyboardEvent) => {
@@ -50,9 +51,11 @@ export const WinnerModal = ({ winner, onClose }: WinnerModalProps) => {
             {winner.name}
           </p>
 
-          <p className="text-lg text-muted-foreground">
-            Propuesto por <span className="text-foreground font-semibold">{winner.proposedBy}</span>
-          </p>
+          {showProposedBy && (
+            <p className="text-lg text-muted-foreground">
+              Propuesto por <span className="text-foreground font-semibold">{winner.proposedBy}</span>
+            </p>
+          )}
 
           <button
             onClick={onClose}

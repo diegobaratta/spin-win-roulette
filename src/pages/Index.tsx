@@ -1,8 +1,11 @@
 import { useState, useCallback } from "react";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { SpinWheel } from "@/components/SpinWheel";
 import { WheelControls } from "@/components/WheelControls";
 import { WinnerModal } from "@/components/WinnerModal";
 import { ProbabilitiesModal } from "@/components/ProbabilitiesModal";
+import { PendientesTab } from "@/components/PendientesTab";
+import { MultiplicadorTab } from "@/components/MultiplicadorTab";
 import type { WheelItem } from "@/types/wheel";
 
 const Index = () => {
@@ -51,45 +54,78 @@ const Index = () => {
         <h1 className="text-6xl md:text-8xl lg:text-9xl font-black text-black tracking-tighter mb-4">
           UN POCO MÁS DE CINE
         </h1>
-        <div className="inline-flex items-center gap-3 px-6 py-3 md:px-8 md:py-3.5 bg-black/10 rounded-full backdrop-blur-sm border border-black/20 shadow-sm">
-          <div className="w-2 h-2 rounded-full bg-black/60"></div>
-          <span className="text-black/90 text-base md:text-lg lg:text-xl font-bold uppercase tracking-[0.2em]">
-            Ruletona
-          </span>
-          <div className="w-2 h-2 rounded-full bg-black/60"></div>
-        </div>
       </header>
 
       {/* Main content container with dark background */}
       <main className="flex-1 w-full max-w-7xl flex flex-col items-center justify-center py-8 md:py-12">
-        <div className="w-full bg-background rounded-3xl shadow-2xl p-6 md:p-8 lg:p-12 flex flex-col items-center gap-8 md:gap-12 relative">
-          {/* Probabilities button - top right */}
-          <button
-            onClick={() => setShowProbabilities(true)}
-            className="absolute top-4 right-4 md:top-6 md:right-6 bg-primary text-primary-foreground px-4 py-2 md:px-6 md:py-3 rounded-lg font-bold text-sm md:text-base uppercase tracking-wider shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200"
-          >
-            Probabilidades
-          </button>
-          {/* Wheel - Centered and prominent */}
-          <div className="flex-shrink-0">
-            <SpinWheel
-              items={items}
-              spinDuration={spinDuration}
-              onSpinEnd={handleSpinEnd}
-            />
-          </div>
+        <div className="w-full bg-background rounded-3xl shadow-2xl p-6 md:p-8 lg:p-12">
+          <Tabs defaultValue="ruletona" className="w-full">
+            <TabsList className="grid w-full grid-cols-3 mb-6 bg-secondary/50">
+              <TabsTrigger
+                value="pendientes"
+                className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+              >
+                Pendientes
+              </TabsTrigger>
+              <TabsTrigger
+                value="multiplicador"
+                className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+              >
+                Multiplicador
+              </TabsTrigger>
+              <TabsTrigger
+                value="ruletona"
+                className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+              >
+                Ruletona
+              </TabsTrigger>
+            </TabsList>
 
-          {/* Controls - Below wheel */}
-          <div className="w-full">
-            <WheelControls
-              onAddItem={handleAddItem}
-              onClearItems={handleClearItems}
-              onShuffleItems={handleShuffleItems}
-              spinDuration={spinDuration}
-              onSpinDurationChange={setSpinDuration}
-              itemCount={items.length}
-            />
-          </div>
+            <TabsContent value="pendientes" className="mt-0">
+              <PendientesTab />
+            </TabsContent>
+
+            <TabsContent value="multiplicador" className="mt-0">
+              <MultiplicadorTab />
+            </TabsContent>
+
+            <TabsContent value="ruletona" className="mt-0">
+              <div className="flex flex-col items-center gap-8 md:gap-12 relative">
+                <div className="w-full flex items-center justify-center md:justify-start">
+                  <h2 className="text-2xl font-bold text-foreground">
+                    Ruletona
+                  </h2>
+                </div>
+                {/* Probabilities button - top right */}
+                <button
+                  onClick={() => setShowProbabilities(true)}
+                  className="absolute top-0 right-0 bg-primary text-primary-foreground px-4 py-2 md:px-6 md:py-3 rounded-lg font-bold text-sm md:text-base uppercase tracking-wider shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200"
+                >
+                  Probabilidades
+                </button>
+                {/* Wheel - Centered and prominent */}
+                <div className="flex-shrink-0">
+                  <SpinWheel
+                    items={items}
+                    spinDuration={spinDuration}
+                    onSpinEnd={handleSpinEnd}
+                  />
+                </div>
+
+                {/* Controls - Below wheel */}
+                <div className="w-full">
+                  <WheelControls
+                    onAddItem={handleAddItem}
+                    onClearItems={handleClearItems}
+                    onShuffleItems={handleShuffleItems}
+                    spinDuration={spinDuration}
+                    onSpinDurationChange={setSpinDuration}
+                    itemCount={items.length}
+                  />
+                </div>
+              </div>
+            </TabsContent>
+          </Tabs>
         </div>
       </main>
 
