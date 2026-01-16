@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Download, Upload, Plus, Trash2 } from "lucide-react";
+import { Download, Plus, Trash2 } from "lucide-react";
 import { readJsonStorage, writeJsonStorage } from "@/lib/storage";
 
 interface PendingItem {
@@ -110,100 +110,11 @@ export const PendientesTab = () => {
     URL.revokeObjectURL(url);
   };
 
-  const handleImport = () => {
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = ".csv";
-    input.onchange = (e) => {
-      const file = (e.target as HTMLInputElement).files?.[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const text = event.target?.result as string;
-        if (!text) return;
-
-        // Remove BOM if present
-        const cleanText = text.replace(/^\uFEFF/, "");
-        const lines = cleanText.split("\n").filter((line) => line.trim());
-
-        if (lines.length < 2) {
-          alert(
-            "El archivo CSV debe tener al menos una fila de encabezado y una fila de datos"
-          );
-          return;
-        }
-
-        // Skip header row
-        const dataLines = lines.slice(1);
-        const importedItems: PendingItem[] = [];
-
-        for (const line of dataLines) {
-          // Simple CSV parsing (handles quoted values)
-          const values: string[] = [];
-          let current = "";
-          let inQuotes = false;
-
-          for (let i = 0; i < line.length; i++) {
-            const char = line[i];
-            if (char === '"') {
-              if (inQuotes && line[i + 1] === '"') {
-                current += '"';
-                i++;
-              } else {
-                inQuotes = !inQuotes;
-              }
-            } else if (char === "," && !inQuotes) {
-              values.push(current.trim());
-              current = "";
-            } else {
-              current += char;
-            }
-          }
-          values.push(current.trim());
-
-          if (values.length >= 3) {
-            const name = values[0].replace(/^"|"$/g, "").replace(/""/g, '"');
-            const quantity = parseInt(values[1].replace(/^"|"$/g, "")) || 1;
-            const notes =
-              values[2].replace(/^"|"$/g, "").replace(/""/g, '"') || "";
-
-            if (name) {
-              importedItems.push({
-                id:
-                  Date.now().toString() +
-                  Math.random().toString(36).substr(2, 9),
-                name,
-                quantity: Math.max(1, quantity),
-                notes,
-              });
-            }
-          }
-        }
-
-        if (importedItems.length > 0) {
-          setItems((prev) => [...prev, ...importedItems]);
-        } else {
-          alert("No se pudieron importar items del archivo CSV");
-        }
-      };
-      reader.readAsText(file, "UTF-8");
-    };
-    input.click();
-  };
-
   return (
     <div className="w-full space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-bold text-foreground">Pendientes</h2>
         <div className="flex items-center gap-2">
-          <button
-            onClick={handleImport}
-            className="bg-secondary text-foreground px-4 py-2 rounded-lg font-semibold hover:bg-secondary/80 transition-all duration-200 flex items-center gap-2"
-          >
-            <Upload size={20} />
-            Importar
-          </button>
           <button
             onClick={handleExport}
             disabled={items.length === 0}

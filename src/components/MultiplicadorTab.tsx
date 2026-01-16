@@ -245,7 +245,7 @@ export const MultiplicadorTab = () => {
               onChange={(e) => setSpinDuration(parseFloat(e.target.value) || 5)}
               min={1}
               step={0.5}
-              className="input-field w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+              className="input-field w-full"
             />
           </div>
         </div>
