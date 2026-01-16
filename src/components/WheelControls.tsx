@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Plus, Trash2, Shuffle } from 'lucide-react';
+import { useState } from "react";
+import { Plus, Trash2, Shuffle } from "lucide-react";
 
 interface WheelControlsProps {
   onAddItem: (item: string, count: number, proposedBy: string) => void;
@@ -18,17 +18,33 @@ export const WheelControls = ({
   onSpinDurationChange,
   itemCount,
 }: WheelControlsProps) => {
-  const [itemName, setItemName] = useState('');
-  const [itemQuantity, setItemQuantity] = useState(1);
-  const [proposedBy, setProposedBy] = useState('');
+  const [itemName, setItemName] = useState("");
+  const [itemQuantity, setItemQuantity] = useState<string | number>(1);
+  const [proposedBy, setProposedBy] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (itemName.trim()) {
-      onAddItem(itemName.trim(), Math.max(1, itemQuantity), proposedBy.trim() || 'Anónimo');
-      setItemName('');
+      const quantity =
+        typeof itemQuantity === "string"
+          ? parseInt(itemQuantity) || 1
+          : itemQuantity || 1;
+      onAddItem(
+        itemName.trim(),
+        Math.max(1, quantity),
+        proposedBy.trim() || "Anónimo"
+      );
+      setItemName("");
       setItemQuantity(1);
-      setProposedBy('');
+      setProposedBy("");
+    }
+  };
+
+  const handleQuantityChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    // Allow empty string or valid numbers
+    if (value === "" || /^\d+$/.test(value)) {
+      setItemQuantity(value === "" ? "" : value);
     }
   };
 
@@ -40,93 +56,97 @@ export const WheelControls = ({
   };
 
   return (
-    <div className="w-full max-w-md space-y-6">
-      {/* Add item form */}
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="space-y-2">
-          <label className="control-label">Agregar Item</label>
+    <div className="w-full">
+      {/* Flex layout for controls */}
+      <div className="flex flex-col lg:flex-row gap-6">
+        {/* Add item form */}
+        <form onSubmit={handleSubmit} className="flex-1 space-y-4">
+          <label className="control-label block mb-2">Agregar Item</label>
           <div className="flex gap-3">
             <input
               type="text"
               value={itemName}
               onChange={(e) => setItemName(e.target.value)}
-              placeholder="Nombre del item..."
-              className="input-field flex-1"
-              maxLength={30}
+              placeholder="Película"
+              className="input-field flex-1 min-w-0"
             />
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 text-muted-foreground bg-secondary/50 rounded-lg px-3 border border-border/50">
+              <span className="text-sm font-medium">×</span>
               <input
-                type="number"
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
                 value={itemQuantity}
-                onChange={(e) => setItemQuantity(parseInt(e.target.value) || 1)}
-                min={1}
-                className="input-field w-20 text-center"
+                onChange={handleQuantityChange}
+                className="bg-transparent border-0 w-12 text-center text-foreground focus:outline-none focus:ring-0 p-0"
+                placeholder="1"
               />
-              <span className="text-muted-foreground text-sm">×</span>
             </div>
             <button
               type="submit"
               disabled={!itemName.trim()}
-              className="bg-primary text-primary-foreground px-4 py-3 rounded-lg font-semibold hover:bg-primary/90 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              className="bg-primary text-primary-foreground px-6 py-3 rounded-lg font-semibold hover:bg-primary/90 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shrink-0 shadow-lg hover:shadow-xl"
             >
               <Plus size={20} />
             </button>
           </div>
-        </div>
-
-        <div className="space-y-2">
-          <label className="control-label">Propuesto por</label>
           <input
             type="text"
             value={proposedBy}
             onChange={(e) => setProposedBy(e.target.value)}
-            placeholder="Nombre del usuario..."
+            placeholder="Propuesto por"
             className="input-field w-full"
             maxLength={50}
           />
-        </div>
-      </form>
+        </form>
 
-      {/* Spin duration control */}
-      <div className="space-y-2">
-        <label className="control-label">Duración del giro (segundos)</label>
-        <input
-          type="number"
-          value={spinDuration}
-          onChange={handleDurationChange}
-          min={1}
-          step={0.5}
-          className="input-field w-full"
-          placeholder="Ej: 5, 10, 30..."
-        />
-      </div>
+        {/* Divider */}
+        <div className="hidden lg:block w-px bg-border/30" />
 
-      {/* Item count and actions */}
-      <div className="flex flex-col gap-4 pt-4 border-t border-border">
-        <div className="flex items-center justify-between">
-          <p className="text-muted-foreground">
-            <span className="text-foreground font-semibold">{itemCount}</span> items en la ruleta
-          </p>
-          {itemCount > 0 && (
+        {/* Right side controls */}
+        <div className="flex flex-row lg:flex-col gap-4 lg:w-72">
+          {/* Spin duration */}
+          <div className="flex-1 space-y-2">
+            <label className="control-label block mb-2">Duración (seg)</label>
+            <input
+              type="number"
+              value={spinDuration}
+              onChange={handleDurationChange}
+              min={1}
+              step={0.5}
+              className="input-field w-full"
+            />
+          </div>
+
+          {/* Item count and actions */}
+          <div className="flex-1 flex flex-col gap-3">
+            <div className="flex items-center justify-between p-3 bg-secondary/30 rounded-lg border border-border/30">
+              <span className="text-muted-foreground text-sm">
+                <span className="text-primary font-bold text-xl">
+                  {itemCount}
+                </span>{" "}
+                <span className="text-xs uppercase tracking-wider">items</span>
+              </span>
+              {itemCount > 0 && (
+                <button
+                  onClick={onShuffleItems}
+                  className="flex items-center gap-2 text-primary hover:text-primary/80 transition-colors text-sm font-medium"
+                >
+                  <Shuffle size={16} />
+                  <span className="hidden sm:inline">Mezclar</span>
+                </button>
+              )}
+            </div>
             <button
-              onClick={onShuffleItems}
-              className="flex items-center gap-2 text-primary hover:text-primary/80 transition-colors duration-200 font-medium"
+              onClick={onClearItems}
+              disabled={itemCount === 0}
+              className="flex items-center justify-center gap-2 bg-destructive/10 text-destructive border border-destructive/30 hover:bg-destructive/20 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 font-medium py-3 rounded-lg text-sm"
             >
-              <Shuffle size={18} />
-              Aleatorizar
+              <Trash2 size={16} />
+              Resetear Ruleta
             </button>
-          )}
+          </div>
         </div>
-        
-        {/* Reset button - always visible */}
-        <button
-          onClick={onClearItems}
-          disabled={itemCount === 0}
-          className="w-full flex items-center justify-center gap-2 bg-destructive/10 text-destructive border border-destructive/30 hover:bg-destructive/20 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 font-semibold py-3 rounded-lg"
-        >
-          <Trash2 size={18} />
-          Resetear Ruleta
-        </button>
       </div>
     </div>
   );

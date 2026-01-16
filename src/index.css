@@ -1,8 +1,8 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap");
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
 
 @layer base {
   :root {
@@ -15,8 +15,8 @@
     --popover: 230 20% 15%;
     --popover-foreground: 45 100% 96%;
 
-    --primary: 45 100% 50%;
-    --primary-foreground: 230 25% 10%;
+    --primary: 55 96% 54%;
+    --primary-foreground: 0 0% 0%;
 
     --secondary: 230 20% 20%;
     --secondary-foreground: 45 100% 96%;
@@ -32,7 +32,7 @@
 
     --border: 230 15% 25%;
     --input: 230 20% 20%;
-    --ring: 45 100% 50%;
+    --ring: 55 96% 54%;
 
     --radius: 0.75rem;
 
@@ -47,8 +47,8 @@
     --wheel-teal: 175 70% 45%;
 
     /* Gradient for glow effects */
-    --glow-gold: 0 0 30px hsl(45 100% 50% / 0.5);
-    --glow-accent: 0 0 20px hsl(340 85% 60% / 0.4);
+    --glow-gold: 0 0 30px hsl(55 96% 54% / 0.5);
+    --glow-accent: 0 0 20px hsl(55 96% 54% / 0.3);
   }
 
   .dark {
@@ -63,14 +63,15 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans antialiased;
-    font-family: 'Poppins', sans-serif;
+    @apply text-foreground font-sans antialiased;
+    background-color: #fae71a;
+    font-family: "Poppins", sans-serif;
   }
 }
 
 @layer components {
   .wheel-glow {
-    box-shadow: var(--glow-gold), 0 0 60px hsl(45 100% 50% / 0.3);
+    box-shadow: var(--glow-gold), 0 0 60px hsl(55 96% 54% / 0.25);
   }
 
   .button-glow {
@@ -86,13 +87,14 @@
   }
 
   .winner-text {
-    text-shadow: 0 0 20px hsl(45 100% 50% / 0.8), 0 0 40px hsl(45 100% 50% / 0.5);
+    text-shadow: 0 0 20px hsl(55 96% 54% / 0.8), 0 0 40px hsl(55 96% 54% / 0.5);
   }
 }
 
 @layer utilities {
   .animate-spin-wheel {
-    animation: spin-wheel var(--spin-duration, 5s) cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+    animation: spin-wheel var(--spin-duration, 5s)
+      cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
   }
 
   @keyframes spin-wheel {
@@ -105,11 +107,12 @@
   }
 
   @keyframes pulse-glow {
-    0%, 100% {
-      box-shadow: 0 0 20px hsl(45 100% 50% / 0.5), 0 0 40px hsl(45 100% 50% / 0.3);
+    0%,
+    100% {
+      box-shadow: 0 0 20px hsl(55 96% 54% / 0.4), 0 0 40px hsl(55 96% 54% / 0.2);
     }
     50% {
-      box-shadow: 0 0 30px hsl(45 100% 50% / 0.7), 0 0 60px hsl(45 100% 50% / 0.5);
+      box-shadow: 0 0 30px hsl(55 96% 54% / 0.6), 0 0 60px hsl(55 96% 54% / 0.4);
     }
   }
 
