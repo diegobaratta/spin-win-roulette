@@ -94,6 +94,22 @@ export const ItemsEditorModal = ({
     );
   };
 
+  const handleProposedByChange = (index: number, value: string) => {
+    setEditableItems((prev) =>
+      prev.map((item, i) => (i === index ? { ...item, proposedBy: value } : item))
+    );
+  };
+
+  const handleProposedByBlur = (index: number) => {
+    setEditableItems((prev) =>
+      prev.map((item, i) =>
+        i === index && item.proposedBy.trim() !== item.proposedBy
+          ? { ...item, proposedBy: item.proposedBy.trim() }
+          : item
+      )
+    );
+  };
+
   const handleQuantityBlur = (index: number) => {
     setEditableItems((prev) =>
       prev.map((item, i) =>
@@ -185,9 +201,16 @@ export const ItemsEditorModal = ({
                         />
                       </td>
                       <td className="py-3 px-4">
-                        <div className="text-sm text-muted-foreground">
-                          {item.proposedBy || "Anónimo"}
-                        </div>
+                        <input
+                          type="text"
+                          value={item.proposedBy}
+                          onChange={(e) =>
+                            handleProposedByChange(index, e.target.value)
+                          }
+                          onBlur={() => handleProposedByBlur(index)}
+                          className="input-field w-full text-sm py-2 px-3 text-muted-foreground"
+                          placeholder="Anónimo"
+                        />
                       </td>
                       <td className="py-3 px-4 text-center">
                         <input
