@@ -8,7 +8,7 @@ const Index = () => {
     <div className="min-h-screen bg-primary flex flex-col items-center p-4 md:p-8">
       {/* Header - Fixed at top */}
       <header className="w-full max-w-7xl text-center py-6 md:py-8">
-        <h1 className="text-6xl md:text-8xl lg:text-9xl font-black text-black tracking-tighter mb-4">
+        <h1 className="text-6xl md:text-8xl lg:text-9xl font-kanit font-extrabold text-black tracking-tighter mb-4">
           UN POCO MÁS DE CINE
         </h1>
       </header>
