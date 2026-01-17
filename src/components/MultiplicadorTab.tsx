@@ -108,11 +108,59 @@ export const MultiplicadorTab = () => {
     setMultipliers(multipliers.filter((_, i) => i !== index));
   };
 
-  const handleQuantityChange = (index: number, quantity: number) => {
-    if (quantity < 1) return;
+  const handleQuantityChange = (index: number, value: string) => {
+    // Allow empty string or valid numbers (including 0 temporarily)
+    if (value === "" || /^\d+$/.test(value)) {
+      if (value === "") {
+        // Temporarily set to 0 to represent empty, will be validated on blur
+        setMultipliers(
+          multipliers.map((item, i) => 
+            i === index ? { ...item, quantity: 0 } : item
+          )
+        );
+      } else {
+        const numValue = parseInt(value);
+        // Allow 0 temporarily, will be validated on blur
+        setMultipliers(
+          multipliers.map((item, i) => 
+            i === index ? { ...item, quantity: numValue } : item
+          )
+        );
+      }
+    }
+  };
+
+  const handleQuantityBlur = (index: number) => {
+    // Validate on blur: if quantity is 0 or empty, set to 1
+    const currentQuantity = multipliers[index].quantity;
+    if (currentQuantity < 1) {
+      setMultipliers(
+        multipliers.map((item, i) => 
+          i === index ? { ...item, quantity: 1 } : item
+        )
+      );
+    }
+  };
+
+  const handleNameChange = (index: number, name: string) => {
+    // Allow any text including spaces while typing
     setMultipliers(
-      multipliers.map((item, i) => (i === index ? { ...item, quantity } : item))
+      multipliers.map((item, i) => 
+        i === index ? { ...item, name } : item
+      )
     );
+  };
+
+  const handleNameBlur = (index: number) => {
+    // Trim whitespace only on blur
+    const currentName = multipliers[index].name;
+    if (currentName.trim() !== currentName) {
+      setMultipliers(
+        multipliers.map((item, i) => 
+          i === index ? { ...item, name: currentName.trim() } : item
+        )
+      );
+    }
   };
 
   const handleShuffle = () => {
@@ -197,30 +245,31 @@ export const MultiplicadorTab = () => {
               {multipliers.map((multiplier, index) => (
                 <div
                   key={index}
-                  className="flex items-center gap-2 p-3 bg-secondary/30 rounded-lg border border-border/30"
+                  className="flex items-center gap-1.5 p-2 bg-secondary/30 rounded-lg border border-border/30"
                 >
-                  <span className="font-medium text-foreground flex-1">
-                    {multiplier.name}
-                  </span>
-                  <div className="flex items-center gap-1">
+                  <input
+                    type="text"
+                    value={multiplier.name}
+                    onChange={(e) => handleNameChange(index, e.target.value)}
+                    onBlur={() => handleNameBlur(index)}
+                    className="input-field flex-1 font-medium text-foreground text-sm py-2 px-3 min-w-0"
+                  />
+                  <div className="flex items-center gap-0.5 shrink-0">
                     <span className="text-xs text-muted-foreground">×</span>
                     <input
-                      type="number"
-                      value={multiplier.quantity}
-                      onChange={(e) =>
-                        handleQuantityChange(
-                          index,
-                          parseInt(e.target.value) || 1
-                        )
-                      }
-                      min={1}
-                      className="input-field w-16 text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      value={multiplier.quantity === 0 ? "" : multiplier.quantity}
+                      onChange={(e) => handleQuantityChange(index, e.target.value)}
+                      onBlur={() => handleQuantityBlur(index)}
+                      className="input-field w-12 text-center text-sm py-2 px-2 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                     />
                   </div>
                   <button
                     onClick={() => handleRemoveItem(index)}
                     disabled={multipliers.length <= 1}
-                    className="text-destructive hover:text-destructive/80 transition-colors disabled:opacity-40 disabled:cursor-not-allowed ml-1"
+                    className="text-destructive hover:text-destructive/80 transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0 p-1"
                   >
                     <Trash2 size={16} />
                   </button>

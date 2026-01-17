@@ -224,11 +224,16 @@ export const SpinWheel = ({
           )}
         </div>
 
+        {/* Yellow glow pulse behind button */}
+        {!isSpinning && items.length > 0 && (
+          <div className="absolute w-32 h-32 md:w-40 md:h-40 lg:w-44 lg:h-44 rounded-full bg-yellow-500/30 animate-pulse-glow-yellow blur-sm" />
+        )}
+        
         {/* Center button */}
         <button
           onClick={handleSpin}
           disabled={isSpinning || items.length === 0}
-          className={`absolute w-28 h-28 md:w-32 md:h-32 lg:w-36 lg:h-36 rounded-full bg-gradient-to-br from-primary to-yellow-600 border-4 border-background flex items-center justify-center text-primary-foreground font-bold text-lg md:text-xl lg:text-2xl uppercase tracking-wider shadow-2xl transition-all duration-300 ${
+          className={`absolute w-28 h-28 md:w-32 md:h-32 lg:w-36 lg:h-36 rounded-full bg-gradient-to-br from-primary to-yellow-600 border-4 border-background flex items-center justify-center text-primary-foreground font-bold text-lg md:text-xl lg:text-2xl uppercase tracking-wider shadow-2xl transition-all duration-300 z-10 ${
             isSpinning || items.length === 0
               ? "opacity-50 cursor-not-allowed"
               : "hover:scale-110 cursor-pointer animate-pulse-glow"

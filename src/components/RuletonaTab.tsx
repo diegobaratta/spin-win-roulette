@@ -1,16 +1,51 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { SpinWheel } from "@/components/SpinWheel";
 import { WheelControls } from "@/components/WheelControls";
 import { WinnerModal } from "@/components/WinnerModal";
 import { ProbabilitiesModal } from "@/components/ProbabilitiesModal";
 import { shuffleArray } from "@/lib/array";
+import { readJsonStorage, writeJsonStorage } from "@/lib/storage";
 import type { WheelItem } from "@/types/wheel";
 
+const STORAGE_KEY = "ruletona.items";
+const STORAGE_DURATION_KEY = "ruletona.spinDuration";
+
+const isWheelItemArray = (value: unknown): value is WheelItem[] => {
+  if (!Array.isArray(value)) return false;
+  return value.every(
+    (item) =>
+      item &&
+      typeof item.name === "string" &&
+      typeof item.proposedBy === "string"
+  );
+};
+
+const loadItems = (): WheelItem[] => {
+  return readJsonStorage<WheelItem[]>(STORAGE_KEY, [], isWheelItemArray);
+};
+
+const loadSpinDuration = (): number => {
+  const stored = readJsonStorage<number>(STORAGE_DURATION_KEY, 5, (value): value is number => 
+    typeof value === "number" && value > 0
+  );
+  return stored;
+};
+
 export const RuletonaTab = () => {
-  const [items, setItems] = useState<WheelItem[]>([]);
-  const [spinDuration, setSpinDuration] = useState(5);
+  const [items, setItems] = useState<WheelItem[]>(() => loadItems());
+  const [spinDuration, setSpinDuration] = useState(() => loadSpinDuration());
   const [winner, setWinner] = useState<WheelItem | null>(null);
   const [showProbabilities, setShowProbabilities] = useState(false);
+
+  // Persist items to localStorage
+  useEffect(() => {
+    writeJsonStorage(STORAGE_KEY, items);
+  }, [items]);
+
+  // Persist spin duration to localStorage
+  useEffect(() => {
+    writeJsonStorage(STORAGE_DURATION_KEY, spinDuration);
+  }, [spinDuration]);
 
   const handleAddItem = useCallback(
     (name: string, count: number, proposedBy: string) => {

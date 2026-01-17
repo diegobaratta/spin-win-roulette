@@ -80,6 +80,17 @@
 
   .input-field {
     @apply bg-secondary border-2 border-border rounded-lg px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-200;
+    /* Ocultar spinners en navegadores WebKit (Chrome, Safari, Edge) */
+    -webkit-appearance: none;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  /* Ocultar spinners en campos numéricos para WebKit */
+  .input-field::-webkit-outer-spin-button,
+  .input-field::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
   }
 
   .control-label {
@@ -118,6 +129,24 @@
 
   .animate-pulse-glow {
     animation: pulse-glow 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-glow-yellow {
+    0%,
+    100% {
+      box-shadow: 0 0 30px rgba(234, 179, 8, 0.5), 0 0 60px rgba(234, 179, 8, 0.3), 0 0 90px rgba(234, 179, 8, 0.2);
+      transform: scale(1);
+      opacity: 0.6;
+    }
+    50% {
+      box-shadow: 0 0 50px rgba(234, 179, 8, 0.8), 0 0 100px rgba(234, 179, 8, 0.5), 0 0 150px rgba(234, 179, 8, 0.3);
+      transform: scale(1.1);
+      opacity: 0.8;
+    }
+  }
+
+  .animate-pulse-glow-yellow {
+    animation: pulse-glow-yellow 2s ease-in-out infinite;
   }
 
   @keyframes bounce-in {
