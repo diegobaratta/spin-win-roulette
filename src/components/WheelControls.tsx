@@ -126,7 +126,7 @@ export const WheelControls = ({
                   {itemCount}
                 </span>{" "}
                 <span className="text-sm uppercase tracking-wider">
-                  películas
+                  items
                 </span>
               </span>
               {itemCount > 0 && (
