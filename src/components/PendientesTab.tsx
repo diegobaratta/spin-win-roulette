@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Download, Plus, Trash2 } from "lucide-react";
+import { Download, Plus, Trash2, Upload } from "lucide-react";
 import { readJsonStorage, writeJsonStorage } from "@/lib/storage";
 
 interface PendingItem {
@@ -110,11 +110,103 @@ export const PendientesTab = () => {
     URL.revokeObjectURL(url);
   };
 
+  const handleImport = () => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".csv";
+    input.onchange = (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const text = (event.target?.result as string) || "";
+          // Remove BOM if present
+          const csvText = text.replace(/^\uFEFF/, "");
+          const lines = csvText.split("\n").filter((line) => line.trim());
+
+          if (lines.length < 2) {
+            alert("El archivo CSV está vacío o no tiene el formato correcto.");
+            return;
+          }
+
+          // Skip header row
+          const dataLines = lines.slice(1);
+          const importedItems: PendingItem[] = [];
+
+          for (const line of dataLines) {
+            // Parse CSV line handling quoted values
+            const values: string[] = [];
+            let current = "";
+            let inQuotes = false;
+
+            for (let i = 0; i < line.length; i++) {
+              const char = line[i];
+              if (char === '"') {
+                if (inQuotes && line[i + 1] === '"') {
+                  // Escaped quote
+                  current += '"';
+                  i++;
+                } else {
+                  // Toggle quote state
+                  inQuotes = !inQuotes;
+                }
+              } else if (char === "," && !inQuotes) {
+                values.push(current);
+                current = "";
+              } else {
+                current += char;
+              }
+            }
+            values.push(current); // Add last value
+
+            if (values.length >= 3) {
+              const name = values[0]?.trim() || "";
+              const quantity = parseInt(values[1]?.trim() || "1", 10) || 1;
+              const notes = values[2]?.trim() || "";
+
+              if (name) {
+                importedItems.push({
+                  id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+                  name,
+                  quantity,
+                  notes,
+                });
+              }
+            }
+          }
+
+          if (importedItems.length === 0) {
+            alert("No se pudieron importar items del archivo CSV.");
+            return;
+          }
+
+          // Merge with existing items (add imported items to the list)
+          setItems([...items, ...importedItems]);
+          alert(`Se importaron ${importedItems.length} item(s) exitosamente.`);
+        } catch (error) {
+          console.error("Error importing CSV:", error);
+          alert("Error al importar el archivo CSV. Verifica que el formato sea correcto.");
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    };
+    input.click();
+  };
+
   return (
     <div className="w-full space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-bold text-foreground">Pendientes</h2>
         <div className="flex items-center gap-2">
+          <button
+            onClick={handleImport}
+            className="bg-secondary text-foreground px-4 py-2 rounded-lg font-semibold hover:bg-secondary/80 transition-all duration-200 flex items-center gap-2"
+          >
+            <Upload size={20} />
+            Importar
+          </button>
           <button
             onClick={handleExport}
             disabled={items.length === 0}
