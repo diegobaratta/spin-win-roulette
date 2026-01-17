@@ -3,6 +3,7 @@ import { SpinWheel } from "@/components/SpinWheel";
 import { WheelControls } from "@/components/WheelControls";
 import { WinnerModal } from "@/components/WinnerModal";
 import { ProbabilitiesModal } from "@/components/ProbabilitiesModal";
+import { ItemsEditorModal } from "@/components/ItemsEditorModal";
 import { shuffleArray } from "@/lib/array";
 import { readJsonStorage, writeJsonStorage } from "@/lib/storage";
 import type { WheelItem } from "@/types/wheel";
@@ -36,6 +37,7 @@ export const RuletonaTab = () => {
   const [spinDuration, setSpinDuration] = useState(() => loadSpinDuration());
   const [winner, setWinner] = useState<WheelItem | null>(null);
   const [showProbabilities, setShowProbabilities] = useState(false);
+  const [showItemsEditor, setShowItemsEditor] = useState(false);
 
   // Persist items to localStorage
   useEffect(() => {
@@ -73,18 +75,30 @@ export const RuletonaTab = () => {
     setWinner(null);
   }, []);
 
+  const handleApplyItems = useCallback((nextItems: WheelItem[]) => {
+    setItems(nextItems);
+  }, []);
+
   return (
     <div className="flex flex-col items-center gap-8 md:gap-12 relative">
       <div className="w-full flex items-center justify-center md:justify-start">
         <h2 className="text-2xl font-bold text-foreground">Ruletona</h2>
       </div>
-      {/* Probabilities button - top right */}
-      <button
-        onClick={() => setShowProbabilities(true)}
-        className="absolute top-0 right-0 bg-primary text-primary-foreground px-4 py-2 md:px-6 md:py-3 rounded-lg font-bold text-sm md:text-base uppercase tracking-wider shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200"
-      >
-        Probabilidades
-      </button>
+      {/* Action buttons - top right */}
+      <div className="absolute top-0 right-0 flex flex-col gap-2">
+        <button
+          onClick={() => setShowProbabilities(true)}
+          className="bg-primary text-primary-foreground px-4 py-2 md:px-6 md:py-3 rounded-lg font-bold text-sm md:text-base uppercase tracking-wider shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200"
+        >
+          Probabilidades
+        </button>
+        <button
+          onClick={() => setShowItemsEditor(true)}
+          className="bg-secondary text-foreground px-4 py-2 md:px-6 md:py-3 rounded-lg font-bold text-sm md:text-base uppercase tracking-wider shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200"
+        >
+          Editar películas
+        </button>
+      </div>
       {/* Wheel - Centered and prominent */}
       <div className="flex-shrink-0">
         <SpinWheel
@@ -114,6 +128,12 @@ export const RuletonaTab = () => {
         items={items}
         isOpen={showProbabilities}
         onClose={() => setShowProbabilities(false)}
+      />
+      <ItemsEditorModal
+        items={items}
+        isOpen={showItemsEditor}
+        onClose={() => setShowItemsEditor(false)}
+        onApply={handleApplyItems}
       />
     </div>
   );
