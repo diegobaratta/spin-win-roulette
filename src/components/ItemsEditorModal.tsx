@@ -4,6 +4,7 @@ import { Trash2, X } from "lucide-react";
 import type { WheelItem } from "@/types/wheel";
 
 interface EditableItem {
+  id: string;
   name: string;
   proposedBy: string;
   quantity: number;
@@ -41,6 +42,7 @@ export const ItemsEditorModal = ({
 
   const groupedItems = useMemo(() => {
     const grouped = new Map<string, EditableItem>();
+    let order = 0;
     items.forEach((item) => {
       if (!item || !item.name) return;
       const proposedBy = item.proposedBy ?? "";
@@ -50,10 +52,12 @@ export const ItemsEditorModal = ({
         existing.quantity += 1;
       } else {
         grouped.set(key, {
+          id: `item-${order}`,
           name: item.name,
           proposedBy,
           quantity: 1,
         });
+        order += 1;
       }
     });
     return Array.from(grouped.values());
@@ -72,6 +76,22 @@ export const ItemsEditorModal = ({
         prev.map((item, i) => (i === index ? { ...item, quantity } : item))
       );
     }
+  };
+
+  const handleNameChange = (index: number, value: string) => {
+    setEditableItems((prev) =>
+      prev.map((item, i) => (i === index ? { ...item, name: value } : item))
+    );
+  };
+
+  const handleNameBlur = (index: number) => {
+    setEditableItems((prev) =>
+      prev.map((item, i) =>
+        i === index && item.name.trim() !== item.name
+          ? { ...item, name: item.name.trim() }
+          : item
+      )
+    );
   };
 
   const handleQuantityBlur = (index: number) => {
@@ -151,13 +171,18 @@ export const ItemsEditorModal = ({
                 <tbody>
                   {editableItems.map((item, index) => (
                     <tr
-                      key={`${item.name}-${item.proposedBy}-${index}`}
+                      key={item.id}
                       className="border-b border-border/50 hover:bg-secondary/30 transition-colors"
                     >
                       <td className="py-3 px-4">
-                        <div className="font-semibold text-foreground">
-                          {item.name}
-                        </div>
+                        <input
+                          type="text"
+                          value={item.name}
+                          onChange={(e) => handleNameChange(index, e.target.value)}
+                          onBlur={() => handleNameBlur(index)}
+                          className="input-field w-full text-sm py-2 px-3 font-semibold text-foreground"
+                          placeholder="Nombre de película..."
+                        />
                       </td>
                       <td className="py-3 px-4">
                         <div className="text-sm text-muted-foreground">
