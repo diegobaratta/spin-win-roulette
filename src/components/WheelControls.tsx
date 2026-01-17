@@ -58,7 +58,7 @@ export const WheelControls = ({
   return (
     <div className="w-full">
       {/* Flex layout for controls */}
-      <div className="flex flex-col lg:flex-row gap-6">
+      <div className="flex flex-col lg:flex-row items-start gap-6">
         {/* Add item form */}
         <form onSubmit={handleSubmit} className="flex-1 space-y-4">
           <label className="control-label block mb-2">Agregar Película</label>
@@ -98,13 +98,18 @@ export const WheelControls = ({
             className="input-field w-full"
             maxLength={50}
           />
+          <textarea
+            placeholder="Pegar chat aca"
+            className="input-field w-full resize-y min-h-[100px]"
+            rows={4}
+          />
         </form>
 
         {/* Divider */}
         <div className="hidden lg:block w-px bg-border/30" />
 
         {/* Right side controls */}
-        <div className="flex flex-row lg:flex-col gap-4 lg:w-72">
+        <div className="flex flex-row lg:flex-col gap-4 w-full lg:w-72 self-start">
           {/* Spin duration */}
           <div className="flex-1 space-y-2">
             <label className="control-label block mb-2">Duración (seg)</label>
