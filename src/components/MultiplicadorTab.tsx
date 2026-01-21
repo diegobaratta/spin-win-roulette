@@ -20,6 +20,7 @@ const DEFAULT_MULTIPLIERS: MultiplierItem[] = [
 ];
 
 const STORAGE_KEY = "ruletona.multipliers";
+const STORAGE_DURATION_KEY = "ruletona.multipliers.spinDuration";
 
 const isMultiplierArray = (value: unknown): value is MultiplierItem[] => {
   if (!Array.isArray(value)) return false;
@@ -42,12 +43,20 @@ const loadMultipliers = (): MultiplierItem[] => {
   return stored.length > 0 ? stored : fallback;
 };
 
+const loadSpinDuration = (): number => {
+  return readJsonStorage<number>(
+    STORAGE_DURATION_KEY,
+    8,
+    (value): value is number => typeof value === "number" && value > 0
+  );
+};
+
 export const MultiplicadorTab = () => {
   const [multipliers, setMultipliers] = useState<MultiplierItem[]>(() => {
     // Initialize from localStorage or shuffled defaults
     return loadMultipliers();
   });
-  const [spinDuration, setSpinDuration] = useState(5);
+  const [spinDuration, setSpinDuration] = useState(() => loadSpinDuration());
   const [winner, setWinner] = useState<WheelItem | null>(null);
   const [newItemName, setNewItemName] = useState("");
   const [newItemQuantity, setNewItemQuantity] = useState<string | number>(1);
@@ -56,6 +65,10 @@ export const MultiplicadorTab = () => {
   useEffect(() => {
     writeJsonStorage(STORAGE_KEY, multipliers);
   }, [multipliers]);
+
+  useEffect(() => {
+    writeJsonStorage(STORAGE_DURATION_KEY, spinDuration);
+  }, [spinDuration]);
 
   // Convert multipliers to wheel items (expanding by quantity and shuffling)
   const items = useMemo(() => {
