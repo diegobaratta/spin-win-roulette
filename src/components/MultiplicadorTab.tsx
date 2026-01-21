@@ -291,7 +291,7 @@ export const MultiplicadorTab = () => {
             <input
               type="number"
               value={spinDuration}
-              onChange={(e) => setSpinDuration(parseFloat(e.target.value) || 5)}
+              onChange={(e) => setSpinDuration(parseFloat(e.target.value) || 8)}
               min={1}
               step={0.5}
               className="input-field w-full"

@@ -82,22 +82,25 @@ export const WheelControls = ({
                 placeholder="1"
               />
             </div>
+            
+          </div>
+          <div className="flex gap-3">
+            <input
+              type="text"
+              value={proposedBy}
+              onChange={(e) => setProposedBy(e.target.value)}
+              placeholder="Propuesto por"
+              className="input-field w-full"
+              maxLength={50}
+            />
             <button
-              type="submit"
-              disabled={!itemName.trim()}
-              className="bg-primary text-primary-foreground px-6 py-3 rounded-lg font-semibold hover:bg-primary/90 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shrink-0 shadow-lg hover:shadow-xl"
-            >
-              <Plus size={20} />
+                type="submit"
+                disabled={!itemName.trim()}
+                className="bg-primary text-primary-foreground px-6 py-3 rounded-lg font-semibold hover:bg-primary/90 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shrink-0 shadow-lg hover:shadow-xl"
+              >
+                <Plus size={20} />
             </button>
           </div>
-          <input
-            type="text"
-            value={proposedBy}
-            onChange={(e) => setProposedBy(e.target.value)}
-            placeholder="Propuesto por"
-            className="input-field w-full"
-            maxLength={50}
-          />
           <textarea
             placeholder="Pegar chat aca"
             className="input-field w-full resize-y min-h-[100px]"
