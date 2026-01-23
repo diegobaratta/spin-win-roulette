@@ -22,19 +22,19 @@ const Index = () => {
                 value="pendientes"
                 className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
               >
-                #FREEHACKKPO
+                Pendientes
               </TabsTrigger>
               <TabsTrigger
                 value="multiplicador"
                 className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
               >
-                #FREEHACKKPO
+                Multiplicador
               </TabsTrigger>
               <TabsTrigger
                 value="ruletona"
                 className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
               >
-                #FREEHACKKPO
+                Ruletona
               </TabsTrigger>
             </TabsList>
 
