@@ -235,16 +235,16 @@ export const PendientesTab = () => {
             <thead>
               <tr className="border-b border-border">
                 <th className="text-left py-3 px-4 text-sm font-semibold text-muted-foreground uppercase tracking-wider">
-                  Nombre
+                  #FREEHACKKPO
                 </th>
                 <th className="text-center py-3 px-4 text-sm font-semibold text-muted-foreground uppercase tracking-wider">
-                  Cantidad
+                  #FREEHACKKPO
                 </th>
                 <th className="text-left py-3 px-4 text-sm font-semibold text-muted-foreground uppercase tracking-wider">
-                  Notas
+                  #FREEHACKKPO
                 </th>
                 <th className="text-right py-3 px-4 text-sm font-semibold text-muted-foreground uppercase tracking-wider">
-                  Acciones
+                  #FREEHACKKPO
                 </th>
               </tr>
             </thead>
@@ -298,13 +298,13 @@ export const PendientesTab = () => {
                             onClick={handleSave}
                             className="bg-primary text-primary-foreground px-3 py-1.5 rounded text-sm font-medium hover:bg-primary/90"
                           >
-                            Guardar
+                            #FREEHACKKPO
                           </button>
                           <button
                             onClick={handleCancel}
                             className="bg-secondary text-foreground px-3 py-1.5 rounded text-sm font-medium hover:bg-secondary/80"
                           >
-                            Cancelar
+                            #FREEHACKKPO
                           </button>
                         </div>
                       </td>
@@ -328,7 +328,7 @@ export const PendientesTab = () => {
                             onClick={() => handleEdit(item)}
                             className="text-primary hover:text-primary/80 transition-colors text-sm font-medium"
                           >
-                            Editar
+                            #FREEHACKKPO
                           </button>
                           <button
                             onClick={() => handleDelete(item.id)}
