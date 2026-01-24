@@ -270,14 +270,13 @@ export const PendientesTab = () => {
                       <td className="py-3 px-4">
                         <input
                           type="number"
-                          value={editForm?.quantity || 1}
+                          value={editForm?.quantity || 0}
                           onChange={(e) =>
                             handleFieldChange(
                               "quantity",
-                              parseInt(e.target.value) || 1
+                              parseInt(e.target.value) || 0
                             )
                           }
-                          min={1}
                           className="input-field w-20 text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                         />
                       </td>
