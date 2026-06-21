@@ -1,6 +1,20 @@
 import { useState } from "react";
 import { Plus, Trash2, Shuffle } from "lucide-react";
 
+const RESET_INSULTS = [
+  "cara de verga",
+  "container de choripanes",
+  "verga floja",
+  "cara de pija de burro con depresion",
+  "hijo de primos",
+];
+
+const getResetConfirmMessage = () => {
+  const insult =
+    RESET_INSULTS[Math.floor(Math.random() * RESET_INSULTS.length)];
+  return `¿Estás seguro que querés resetear la ruletona ${insult}?`;
+};
+
 interface WheelControlsProps {
   onAddItem: (item: string, count: number, proposedBy: string) => void;
   onClearItems: () => void;
@@ -53,6 +67,11 @@ export const WheelControls = ({
     if (!isNaN(value) && value > 0) {
       onSpinDurationChange(value);
     }
+  };
+
+  const handleClearItems = () => {
+    if (!window.confirm(getResetConfirmMessage())) return;
+    onClearItems();
   };
 
   return (
@@ -148,7 +167,7 @@ export const WheelControls = ({
               )}
             </div>
             <button
-              onClick={onClearItems}
+              onClick={handleClearItems}
               disabled={itemCount === 0}
               className="flex items-center justify-center gap-2 bg-destructive/10 text-destructive border border-destructive/30 hover:bg-destructive/20 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 font-medium py-3 rounded-lg text-sm"
             >
