@@ -22,6 +22,20 @@ const DEFAULT_MULTIPLIERS: MultiplierItem[] = [
 const STORAGE_KEY = "ruletona.multipliers";
 const STORAGE_DURATION_KEY = "ruletona.multipliers.spinDuration";
 
+const RESET_INSULTS = [
+  "Cara de verga",
+  "Container de choripanes",
+  "Verga floja",
+  "Cara de pija de burro con depresion",
+  "hijo de primos",
+];
+
+const getResetConfirmMessage = () => {
+  const insult =
+    RESET_INSULTS[Math.floor(Math.random() * RESET_INSULTS.length)];
+  return `¿Estás seguro que querés resetear la ruletona, ${insult}?`;
+};
+
 const isMultiplierArray = (value: unknown): value is MultiplierItem[] => {
   if (!Array.isArray(value)) return false;
   return value.every(
@@ -182,6 +196,7 @@ export const MultiplicadorTab = () => {
   };
 
   const handleReset = () => {
+    if (!window.confirm(getResetConfirmMessage())) return;
     setMultipliers(shuffleArray([...DEFAULT_MULTIPLIERS]));
   };
 
