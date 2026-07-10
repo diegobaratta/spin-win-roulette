@@ -1,5 +1,15 @@
 import { useState } from "react";
 import { Plus, Trash2, Shuffle } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const RESET_INSULTS = [
   "cara de verga",
@@ -7,11 +17,36 @@ const RESET_INSULTS = [
   "verga floja",
   "cara de pija de burro con depresion",
   "hijo de primos",
+  "boludo esferico",
+  "cenicero de moto",
+  "collecionista de cromosomas",
+  "pelotudito",
+  "otaku"
 ];
 
+let lastInsultIndex = -1;
+
+const getCryptoRandomIndex = (max: number, exclude = -1): number => {
+  if (max <= 1) return 0;
+
+  let index: number;
+  do {
+    const buffer = new Uint32Array(1);
+    crypto.getRandomValues(buffer);
+    index = buffer[0] % max;
+  } while (index === exclude);
+
+  return index;
+};
+
 const getResetConfirmMessage = () => {
-  const insult =
-    RESET_INSULTS[Math.floor(Math.random() * RESET_INSULTS.length)];
+  const insultIndex = getCryptoRandomIndex(
+    RESET_INSULTS.length,
+    lastInsultIndex
+  );
+  lastInsultIndex = insultIndex;
+
+  const insult = RESET_INSULTS[insultIndex];
   return `¿Estás seguro que querés resetear la ruletona ${insult}?`;
 };
 
@@ -35,6 +70,8 @@ export const WheelControls = ({
   const [itemName, setItemName] = useState("");
   const [itemQuantity, setItemQuantity] = useState<string | number>(1);
   const [proposedBy, setProposedBy] = useState("");
+  const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
+  const [resetConfirmMessage, setResetConfirmMessage] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -69,9 +106,14 @@ export const WheelControls = ({
     }
   };
 
-  const handleClearItems = () => {
-    if (!window.confirm(getResetConfirmMessage())) return;
+  const handleOpenResetConfirm = () => {
+    setResetConfirmMessage(getResetConfirmMessage());
+    setResetConfirmOpen(true);
+  };
+
+  const handleConfirmReset = () => {
     onClearItems();
+    setResetConfirmOpen(false);
   };
 
   return (
@@ -167,7 +209,7 @@ export const WheelControls = ({
               )}
             </div>
             <button
-              onClick={handleClearItems}
+              onClick={handleOpenResetConfirm}
               disabled={itemCount === 0}
               className="flex items-center justify-center gap-2 bg-destructive/10 text-destructive border border-destructive/30 hover:bg-destructive/20 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 font-medium py-3 rounded-lg text-sm"
             >
@@ -177,6 +219,24 @@ export const WheelControls = ({
           </div>
         </div>
       </div>
+
+      <AlertDialog open={resetConfirmOpen} onOpenChange={setResetConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Resetear ruleta</AlertDialogTitle>
+            <AlertDialogDescription>{resetConfirmMessage}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleConfirmReset}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Sí, resetear
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
